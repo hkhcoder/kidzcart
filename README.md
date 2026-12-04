@@ -8,87 +8,111 @@ A microservices-based e-commerce platform for kids' products with donations, ach
 
 ```
 Browser
-  └── http://localhost:4200
-        └── Nginx (frontend container)
+  └── http://frontend  (port 80)
+        └── Nginx (frontend VM)
               ├── /api/auth, /api/users, /api/orders, /api/coupon
-              │     └── marketplace (Java Spring Boot :4001)
-              │           └── MySQL
+              │     └── marketplace VM (Java Spring Boot :4001)
+              │           └── MySQL (infra VM :3306)
               ├── /api/products, /api/donations, /api/notifications
-              │     └── product (Node.js :4002)
-              │           ├── MongoDB
-              │           ├── Redis (cache)
-              │           └── RabbitMQ (async messaging)
+              │     └── product VM (Node.js :4002)
+              │           ├── MongoDB (infra VM :27017)
+              │           ├── Redis   (infra VM :6379)
+              │           └── RabbitMQ (infra VM :5672)
               └── /api/achievements
-                    └── achievement (.NET 8 :4006)
-                          └── calls product service for donation data
+                    └── achievement VM (.NET 8 :4006)
+                          └── calls product VM for donation data
 ```
 
 ### Services
 
-| Service | Technology | Port | Responsibility |
-|---|---|---|---|
-| `frontend` | Angular 16 + Nginx | 4200 | SPA + reverse proxy |
-| `marketplace` | Java 21 / Spring Boot 3 | 4001 | Auth, users, orders, coupons |
-| `product` | Node.js / Express | 4002 | Products, donations, notifications |
-| `coupon-worker` | Node.js | — | Async coupon generation (RabbitMQ consumer) |
-| `notification-worker` | Node.js | — | Async notification storage (RabbitMQ consumer) |
-| `achievement` | .NET 8 / ASP.NET Core | 4006 | Achievements, PDF certificates |
-| `mysql` | MySQL 8.4 | 3306 | Auth + order data |
-| `mongo` | MongoDB 7 | 27017 | Products + donations data |
-| `redis` | Redis 7.4 | 6379 | Product list cache |
-| `rabbitmq` | RabbitMQ 3.13 | 5672 / 15672 | Async message queue |
+| Service              | Technology              | Port | VM          |
+|----------------------|-------------------------|------|-------------|
+| frontend             | Angular 16 + Nginx      | 80   | frontend    |
+| marketplace-service  | Java 21 / Spring Boot 3 | 4001 | marketplace |
+| product-service      | Node.js / Express       | 4002 | product     |
+| coupon-worker        | Node.js                 | —    | product     |
+| notification-worker  | Node.js                 | —    | product     |
+| achievements-service | .NET 8 / ASP.NET Core   | 4006 | achievement |
+| MySQL 8              | MySQL                   | 3306 | infra       |
+| MongoDB 7            | MongoDB                 | 27017| infra       |
+| Redis 7              | Redis                   | 6379 | infra       |
+| RabbitMQ 3           | RabbitMQ                | 5672 | infra       |
+
+---
+
+## VM Layout
+
+| VM          | Hostname    | IP            | RAM   |
+|-------------|-------------|---------------|-------|
+| infra       | infra       | 192.168.56.14 | 2 GB  |
+| marketplace | marketplace | 192.168.56.11 | 1 GB  |
+| product     | product     | 192.168.56.12 | 768 MB|
+| achievement | achievement | 192.168.56.13 | 512 MB|
+| frontend    | frontend    | 192.168.56.10 | 512 MB|
 
 ---
 
 ## Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Compose)
-- Git
+- [Vagrant](https://developer.hashicorp.com/vagrant/downloads)
+- [VirtualBox](https://www.virtualbox.org/) (AMD64) or VMware Desktop (ARM64/Apple Silicon)
+- vagrant-hostmanager plugin:
+
+```bash
+vagrant plugin install vagrant-hostmanager
+```
 
 ---
 
-## Quick Start (Local Development)
-
-> **Note:** `docker-compose.yml` is for local development only. Production deployments use Kubernetes manifests (not included in this repo yet).
+## Quick Start
 
 ### 1. Clone the repo
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/hkhcoder/kidzcart.git
 cd kidzcart
 ```
 
-### 2. Create your environment file
+### 2. Start all VMs
 
 ```bash
-cp .env.example .env
+vagrant up
 ```
 
-The default values work out of the box for local development. For production, use a secret manager — never commit real secrets to Git.
+First run takes several minutes — each VM downloads Ubuntu 24.04 and installs its tools.
 
-### 3. Build and start all containers
+### 3. Set up the applications
 
-```bash
-docker compose up --build
-```
-
-First build takes a few minutes — Maven, npm, and .NET SDK all download dependencies.
+Follow **[docs/setup-guide.md](docs/setup-guide.md)** to initialise the databases and deploy each service.
 
 ### 4. Open the app
 
 ```
-http://localhost:4200
+http://frontend
+# or http://192.168.56.10
 ```
 
-### 5. Useful URLs while running
+---
 
-| URL | What it is |
-|---|---|
-| http://localhost:4200 | KidzCart web app |
-| http://localhost:15672 | RabbitMQ management UI (admin / admin) |
-| http://localhost:4001/health | Marketplace service health |
-| http://localhost:4002/health | Product service health |
-| http://localhost:4006/health | Achievement service health |
+## Useful Commands
+
+```bash
+# SSH into a VM
+vagrant ssh <vm-name>
+
+# Start / stop individual VMs
+vagrant up marketplace
+vagrant halt product
+
+# Re-run provisioning on a VM
+vagrant provision infra
+
+# Stop all VMs (keeps disk state)
+vagrant halt
+
+# Destroy everything and start fresh
+vagrant destroy -f
+```
 
 ---
 
@@ -96,146 +120,40 @@ http://localhost:4200
 
 ```
 kidzcart/
-├── docker-compose.yml                  # Orchestrates all containers
-├── .env.example                        # Environment variable template
-├── .env                                # Your local secrets (gitignored)
+├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
+├── provision/
+│   ├── infra.sh                        # MySQL, MongoDB, Redis, RabbitMQ
+│   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
+│   ├── product.sh                      # Node.js 20, PM2
+│   ├── achievement.sh                  # .NET 8 SDK, Nginx
+│   └── frontend.sh                     # Node.js 20, Nginx
+├── docs/
+│   └── setup-guide.md                  # Step-by-step application setup
 │
 ├── frontend/
-│   └── kids-marketplace-ui/
-│       ├── Dockerfile                  # Multi-stage: Node build → Nginx serve
-│       ├── nginx.conf                  # Reverse proxy + SPA fallback
-│       └── src/                        # Angular 16 source
+│   └── kids-marketplace-ui/            # Angular 16 source
 │
 ├── services/
-│   ├── marketplace-service/
-│   │   ├── Dockerfile                  # Multi-stage: Maven build → JRE runtime
-│   │   └── src/                        # Spring Boot (auth, orders, coupons)
-│   │
-│   ├── achievements-service/
-│   │   ├── Dockerfile                  # Multi-stage: .NET SDK build → ASP.NET runtime
-│   │   └── AchievementsService/        # .NET 8 (achievements, PDF certificates)
-│   │
-│   └── product-donation-service/
-│       ├── Dockerfile                  # Shared image for API + 2 workers
-│       └── src/
-│           ├── server.js               # Express API (products, donations)
-│           └── workers/
-│               ├── couponWorker.js     # RabbitMQ consumer → generates coupons
-│               └── notificationWorker.js # RabbitMQ consumer → saves notifications
+│   ├── marketplace-service/            # Spring Boot (auth, orders, coupons)
+│   ├── achievements-service/           # .NET 8 (achievements, PDF certificates)
+│   └── product-donation-service/       # Node.js (products, donations, workers)
+│       └── ecosystem.config.js         # PM2 process definitions
 │
 └── db/
-    ├── kids_marketplace_mysql_init.sql # MySQL schema + seed data (auto-runs)
-    ├── kids_marketplace_init.js        # MongoDB seed data (auto-runs)
-    └── mongo-init.sh                   # Shell wrapper to run MongoDB seed
+    ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data
+    ├── kids_marketplace_init.js         # MongoDB seed data
+    └── mongo-init.sh                    # Shell wrapper for MongoDB seed
 ```
-
----
-
-## How the Docker Setup Works
-
-### Multi-stage Builds
-Every Dockerfile uses two stages:
-1. **Build stage** — full SDK/toolchain, compiles the app
-2. **Runtime stage** — minimal image, only what's needed to run
-
-This keeps final images small and free of build tools.
-
-### Environment Variables
-All configuration lives in `.env` at the repo root. Docker Compose automatically reads this file and substitutes `${VAR}` placeholders in `docker-compose.yml`. Each container receives only the variables it needs via the `environment:` block.
-
-### Service Discovery
-Containers talk to each other using service names as hostnames (Docker's internal DNS). For example, the product service connects to MongoDB at `mongodb://mongo:27017` — `mongo` resolves to the MongoDB container's IP automatically.
-
-### Startup Order
-Health checks on all services ensure containers start in the correct order:
-```
-mysql → marketplace
-mongo + redis + rabbitmq + marketplace → product
-product → achievement
-marketplace + product + achievement → frontend
-```
-
-### Stateful Data
-Four named volumes persist data across container restarts:
-- `mysql-data` — MySQL databases
-- `mongo-data` — MongoDB collections
-- `redis-data` — Redis cache
-- `rabbitmq-data` — RabbitMQ queues and messages
-
-### Database Seeding
-Both databases are seeded automatically on first start:
-- **MySQL** — schema + demo users and coupons via `docker-entrypoint-initdb.d`
-- **MongoDB** — products and donations via `mongo-init.sh`
-
----
-
-## Common Commands
-
-```bash
-# Start everything (build if needed)
-docker compose up --build
-
-# Start in background
-docker compose up -d
-
-# Stop all containers (keep data volumes)
-docker compose down
-
-# Stop and wipe all data (fresh start)
-docker compose down -v
-
-# View logs for a specific service
-docker logs kidzcart-marketplace
-docker logs kidzcart-product
-docker logs kidzcart-frontend
-
-# Rebuild a single service after code changes
-docker compose build marketplace
-docker compose up -d marketplace
-
-# Check container status and health
-docker compose ps -a
-
-# Remove unused volumes
-docker volume prune
-```
-
----
-
-## Async Messaging Flow
-
-When a user donates a product:
-
-```
-POST /donations
-  └── product service saves donation to MongoDB
-        └── publishes message to RabbitMQ (km.donation.coupon queue)
-              ├── coupon-worker consumes → calls marketplace → creates coupon in MySQL
-              └── notification-worker consumes → saves notification to MongoDB
-```
-
----
-
-## Production (Kubernetes)
-
-This `docker-compose.yml` is for **local development only**.
-
-For production deployment on Kubernetes:
-- Replace `.env` secrets with Kubernetes Secrets
-- Use content-hash image tags (e.g. `kidzcart/frontend:a3f9c12`) instead of `:local`
-- Add `livenessProbe` and `readinessProbe` to pod specs (same concept as health checks here)
-- Use managed services for stateful workloads (RDS for MySQL, Atlas for MongoDB, ElastiCache for Redis)
-- TLS is terminated at the Ingress controller — containers stay HTTP internally
 
 ---
 
 ## Demo Credentials
 
-Two demo accounts are seeded in MySQL on first start:
+Two demo accounts are seeded in MySQL:
 
-| Name | Email | Password |
-|---|---|---|
-| Amina Kids | amina@example.com | password |
-| Ben Helper | ben@example.com | password |
+| Name        | Email             | Password |
+|-------------|-------------------|----------|
+| Amina Kids  | amina@example.com | password |
+| Ben Helper  | ben@example.com   | password |
 
-> ⚠️ Passwords are stored in plain text in the seed data — this is a learning project only. Never do this in production.
+> ⚠️ Passwords are stored in plain text in the seed data — this is a learning project only.
