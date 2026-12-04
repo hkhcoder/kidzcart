@@ -1,7 +1,7 @@
 const amqp = require("amqplib");
 
-const QUEUE_NAME = "coupon-queue";
-const NOTIFICATION_QUEUE_NAME = "notification-queue";
+const QUEUE_NAME = process.env.RABBITMQ_QUEUE_NAME || "km.donation.coupon";
+const NOTIFICATION_QUEUE_NAME = process.env.RABBITMQ_NOTIFICATION_QUEUE || "km.notifications";
 
 let connection = null;
 let channel = null;

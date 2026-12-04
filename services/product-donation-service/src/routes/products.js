@@ -5,8 +5,8 @@ const redis = require("../cache/redis");
 const productsRouter = express.Router();
 
 /** Cache TTLs (seconds) */
-const TTL_LIST = 300;
-const TTL_ONE = 600;
+const TTL_LIST = Number(process.env.REDIS_CACHE_TTL_LIST || 300);
+const TTL_ONE = Number(process.env.REDIS_CACHE_TTL_ONE || 600);
 
 // POST /products  { name, category, price, description?, image?, id? }
 productsRouter.post("/", async (req, res, next) => {

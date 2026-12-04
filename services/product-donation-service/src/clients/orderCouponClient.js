@@ -1,5 +1,8 @@
 async function generateCoupon({ userId, discount }) {
-  const baseUrl = "http://marketplace:4001";
+  const baseUrl =
+    process.env.MARKETPLACE_SERVICE_URL ||
+    process.env.ORDER_COUPON_SERVICE_URL ||
+    "http://localhost:4001";
   const r = await fetch(`${baseUrl}/coupon/generate`, {
     method: "POST",
     headers: { "content-type": "application/json" },

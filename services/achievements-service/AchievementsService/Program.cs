@@ -13,8 +13,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var jwtSecret = builder.Configuration["JWT_SECRET"] ?? throw new InvalidOperationException("JWT_SECRET is required");
-var jwtIssuer = "kids-marketplace";
-var jwtAudience = "kids-marketplace";
+var jwtIssuer = builder.Configuration["JWT_ISSUER"] ?? "kids-marketplace";
+var jwtAudience = builder.Configuration["JWT_AUDIENCE"] ?? "kids-marketplace";
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
