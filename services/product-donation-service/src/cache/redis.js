@@ -9,7 +9,7 @@ const PREFIX = "km:products";
  * Call before accepting traffic. If REDIS_URL is unset, caching stays disabled (no error).
  */
 async function initRedis() {
-  const url = process.env.REDIS_URL;
+  const url = "redis://redis:6379";
   if (!url) {
     // eslint-disable-next-line no-console
     console.log("[redis] REDIS_URL not set — response caching disabled");

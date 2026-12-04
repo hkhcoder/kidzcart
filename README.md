@@ -49,6 +49,8 @@ Browser
 
 ## Quick Start (Local Development)
 
+> **Note:** `docker-compose.yml` is for local development only. Production deployments use Kubernetes manifests (not included in this repo yet).
+
 ### 1. Clone the repo
 
 ```bash
@@ -62,7 +64,7 @@ cd kidzcart
 cp .env.example .env
 ```
 
-The default values in `.env.example` work out of the box for local development. No changes needed unless you want to customise passwords.
+The default values work out of the box for local development. For production, use a secret manager — never commit real secrets to Git.
 
 ### 3. Build and start all containers
 
