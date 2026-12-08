@@ -59,8 +59,10 @@ git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 
 ### Run the MySQL schema + seed script
 
+Run as root — the script grants privileges, which `admin` is not allowed to do:
+
 ```bash
-mysql -u admin -p'Admin@1234' < /opt/kidzcart/db/kids_marketplace_mysql_init.sql
+sudo mysql < /opt/kidzcart/db/kids_marketplace_mysql_init.sql
 ```
 
 Verify:
