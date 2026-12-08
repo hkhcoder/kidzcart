@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — frontend VM provisioner
-# Installs: Node.js 20 LTS, Nginx
+# Installs: Node.js 22 LTS, Nginx
 # Does NOT configure Nginx, install npm deps, or build Angular — see docs/setup-guide.md Step 4
 # =============================================================================
 set -euo pipefail
@@ -11,7 +11,7 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
-# 1. Node.js 20 LTS (needed for ng build)
+# 1. Node.js 22 LTS (needed for ng build)
 # =============================================================================
 echo "==> [frontend] Installing Node.js 22 LTS"
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
