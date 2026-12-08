@@ -27,7 +27,7 @@ Browser
 
 | Service              | Technology              | Port | VM          |
 |----------------------|-------------------------|------|-------------|
-| frontend             | Angular 16 + Nginx      | 80   | frontend    |
+| frontend             | Angular 22 + Nginx      | 80   | frontend    |
 | marketplace-service  | Java 21 / Spring Boot 3 | 4001 | marketplace |
 | product-service      | Node.js / Express       | 4002 | product     |
 | coupon-worker        | Node.js                 | —    | product     |
@@ -131,7 +131,7 @@ kidzcart/
 │   └── setup-guide.md                  # Step-by-step application setup
 │
 ├── frontend/
-│   └── kids-marketplace-ui/            # Angular 16 source
+│   └── kids-marketplace-ui/            # Angular 22 source
 │
 ├── services/
 │   ├── marketplace-service/            # Spring Boot (auth, orders, coupons)

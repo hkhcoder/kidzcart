@@ -192,4 +192,4 @@ echo "               Databases created. Run DB init scripts manually — see doc
 echo "    MongoDB  : infra:27017"
 echo "               Run seed script manually — see docs/setup-guide.md Step 0."
 echo "    Redis    : infra:6379"
-echo "    RabbitMQ : infra:5672  (AMQP) | http://infra:15672 (UI — guest/guest)"
+echo "    RabbitMQ : infra:5672  (AMQP) | http://infra:15672 (UI — admin/admin)"

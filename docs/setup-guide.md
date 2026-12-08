@@ -258,7 +258,7 @@ sudo journalctl -u achievements -n 30
 
 ---
 
-## Step 4 — frontend VM: Build and serve the Angular app
+## Step 4 — frontend VM: Build and serve the Angular app (v22)
 
 ```bash
 vagrant ssh frontend
@@ -284,7 +284,7 @@ The frontend VM has 512 MB RAM — set the Node heap limit to avoid OOM:
 ```bash
 node --max-old-space-size=400 \
     ./node_modules/@angular/cli/bin/ng.js build
-# Output: dist/kids-marketplace-ui/
+# Output: dist/kids-marketplace-ui/browser/
 ```
 
 ### Configure Nginx
@@ -295,7 +295,7 @@ server {
     listen 80;
     server_name frontend;
 
-    root /opt/kidzcart/frontend/kids-marketplace-ui/dist/kids-marketplace-ui;
+    root /opt/kidzcart/frontend/kids-marketplace-ui/dist/kids-marketplace-ui/browser;
     index index.html;
 
     # Angular routing — serve index.html for all non-file routes
@@ -361,7 +361,7 @@ vagrant ssh product -c "curl -s http://localhost:4002/health"
 vagrant ssh achievement -c "curl -s http://localhost:4006/health"
 
 # RabbitMQ UI — open in browser
-# http://infra:15672  (guest / guest)
+# http://infra:15672  (admin / admin)
 
 # Frontend — open in browser
 # http://frontend  or  http://192.168.56.10
