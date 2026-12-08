@@ -14,7 +14,7 @@ if (!url || !String(url).trim()) {
   process.exit(0);
 }
 
-const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/kids_marketplace";
+const mongoUri = "mongodb://mongo:27017/kids_marketplace";
 
 async function main() {
   const conn = await waitForRabbitConnection(url, "notification-worker");

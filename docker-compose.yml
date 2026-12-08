@@ -1,0 +1,175 @@
+name: kidzcart
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: kidzcart-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/kids_marketplace_mysql_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - kidzcart-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
+
+  mongo:
+    image: mongo:8.0
+    container_name: kidzcart-mongo
+    environment:
+      MONGO_INITDB_DATABASE: kids_marketplace
+    volumes:
+      - mongo-data:/data/db
+      - ./db/kids_marketplace_init.js:/docker-seed/kids_marketplace_init.js:ro
+      - ./db/mongo-init.sh:/docker-entrypoint-initdb.d/00-run-seed.sh:ro
+    networks:
+      - kidzcart-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: kidzcart-redis
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis-data:/data
+    networks:
+      - kidzcart-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: kidzcart-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "15672:15672"
+    networks:
+      - kidzcart-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+
+  marketplace:
+    build: ./services/marketplace-service
+    image: kidzcart/marketplace:local
+    container_name: kidzcart-marketplace
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kids_marketplace_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "4001:4001"
+    networks:
+      - kidzcart-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4001/health || exit 1"]
+
+  achievement:
+    build: ./services/achievements-service
+    image: kidzcart/achievement:local
+    container_name: kidzcart-achievement
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:4006
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "4006:4006"
+    networks:
+      - kidzcart-net
+    depends_on:
+      product:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4006/health || exit 1"]
+
+  product:
+    build: ./services/product-donation-service
+    image: kidzcart/product:local
+    container_name: kidzcart-product
+    command: ["node", "src/server.js"]
+    environment:
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    ports:
+      - "4002:4002"
+    networks:
+      - kidzcart-net
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      marketplace:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:4002/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\""]
+
+  coupon-worker:
+    image: kidzcart/product:local
+    container_name: kidzcart-coupon-worker
+    command: ["node", "src/workers/couponWorker.js"]
+    environment:
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    networks:
+      - kidzcart-net
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      marketplace:
+        condition: service_healthy
+
+  notification-worker:
+    image: kidzcart/product:local
+    container_name: kidzcart-notification-worker
+    command: ["node", "src/workers/notificationWorker.js"]
+    environment:
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    networks:
+      - kidzcart-net
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend/kids-marketplace-ui
+    image: kidzcart/frontend:local
+    container_name: kidzcart-frontend
+    ports:
+      - "4200:80"
+    networks:
+      - kidzcart-net
+    depends_on:
+      marketplace:
+        condition: service_healthy
+      product:
+        condition: service_healthy
+      achievement:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  mongo-data:
+  redis-data:
+  rabbitmq-data:
+
+networks:
+  kidzcart-net:

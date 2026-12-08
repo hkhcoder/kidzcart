@@ -12,9 +12,9 @@ const { donationsRouter } = require("./routes/donations");
 const { notificationsRouter } = require("./routes/notifications");
 
 const upstream = {
-  auth: process.env.MARKETPLACE_SERVICE_URL || "http://localhost:4001",
-  achievements: process.env.ACHIEVEMENTS_SERVICE_URL || "http://localhost:4006",
-  order: process.env.MARKETPLACE_SERVICE_URL || "http://localhost:4001",
+  auth: "http://marketplace:4001",
+  achievements: "http://achievement:4006",
+  order: "http://marketplace:4001",
 };
 
 const app = express();
@@ -81,8 +81,8 @@ app.use("/donations", express.json(), donationsRouter);
 app.use("/notifications", notificationsRouter);
 
 // Must match frontend `proxy.conf.js` (/api/products, /api/donations → :4002)
-const port = Number(process.env.PRODUCT_SERVICE_PORT || 4002);
-const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/kids_marketplace";
+const port = Number(process.env.PORT || 4002);
+const mongoUri = "mongodb://mongo:27017/kids_marketplace";
 
 mongoose
   .connect(mongoUri)
