@@ -13,6 +13,7 @@ export interface FooterSection {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-site-footer',
   templateUrl: './site-footer.component.html',
   styleUrls: ['./site-footer.component.scss'],

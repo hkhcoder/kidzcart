@@ -4,6 +4,7 @@ import { Product } from '../../models/product';
 import { resolveProductImage } from '../../utils/product-image';
 
 @Component({
+  standalone: false,
   selector: 'app-product-card',
   templateUrl: './product-card.component.html',
   styleUrls: ['./product-card.component.scss'],

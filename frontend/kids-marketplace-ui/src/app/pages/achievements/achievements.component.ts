@@ -4,6 +4,7 @@ import { AchievementsService, AchievementsMeResponse } from '../../services/achi
 import { Donation } from '../../models/donation';
 
 @Component({
+  standalone: false,
   selector: 'app-achievements',
   templateUrl: './achievements.component.html',
   styleUrls: ['./achievements.component.scss'],

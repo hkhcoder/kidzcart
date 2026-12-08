@@ -8,6 +8,7 @@ import { Product } from '../../models/product';
 import { resolveProductImage } from '../../utils/product-image';
 
 @Component({
+  standalone: false,
   selector: 'app-product-detail',
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.scss'],

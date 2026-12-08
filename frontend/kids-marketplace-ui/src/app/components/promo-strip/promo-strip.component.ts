@@ -6,6 +6,7 @@ export interface PromoPart {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-promo-strip',
   templateUrl: './promo-strip.component.html',
   styleUrls: ['./promo-strip.component.scss'],

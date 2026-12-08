@@ -17,6 +17,7 @@ const LS_LATEST_COUPON = 'km_latest_coupon';
 const PREVIEW_LIMIT = 2;
 
 @Component({
+  standalone: false,
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],

@@ -13,6 +13,7 @@ import { CheckoutRequest } from '../../models/order';
 const LS_LATEST_COUPON = 'km_latest_coupon';
 
 @Component({
+  standalone: false,
   selector: 'app-checkout',
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.scss'],

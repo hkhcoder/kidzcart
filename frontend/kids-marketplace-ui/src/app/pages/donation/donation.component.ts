@@ -18,6 +18,7 @@ function parseDonationCategory(raw: string | undefined): DonationCategory {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-donation',
   templateUrl: './donation.component.html',
   styleUrls: ['./donation.component.scss'],

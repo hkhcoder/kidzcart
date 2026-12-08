@@ -7,6 +7,7 @@ import { CartItem } from '../../models/cart-item';
 import { resolveProductImage } from '../../utils/product-image';
 
 @Component({
+  standalone: false,
   selector: 'app-cart',
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.scss'],

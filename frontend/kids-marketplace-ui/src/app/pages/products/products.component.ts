@@ -32,6 +32,7 @@ function parseSortParam(raw: unknown): ProductSortOption {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-products',
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],

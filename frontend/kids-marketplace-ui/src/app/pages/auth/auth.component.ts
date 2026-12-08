@@ -66,6 +66,7 @@ function messageFromHttpError(err: unknown): string | null {
 type FieldName = 'name' | 'email' | 'password';
 
 @Component({
+  standalone: false,
   selector: 'app-auth',
   templateUrl: './auth.component.html',
   styleUrls: ['./auth.component.scss'],
