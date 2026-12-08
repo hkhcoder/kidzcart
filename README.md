@@ -151,9 +151,9 @@ kidzcart/
 
 Two demo accounts are seeded in MySQL:
 
-| Name        | Email             | Password |
-|-------------|-------------------|----------|
-| Amina Kids  | amina@example.com | password |
-| Ben Helper  | ben@example.com   | password |
+| Name         | Email              | Password   |
+|-------------|-------------------|------------|
+| Peter Parker | spidy@avengers.com | admin@1234 |
+| Ben Helper   | ben@example.com    | password   |
 
 > ⚠️ Passwords are stored in plain text in the seed data — this is a learning project only.

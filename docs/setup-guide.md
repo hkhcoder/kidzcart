@@ -308,7 +308,7 @@ server {
         try_files $uri $uri/ /index.html =404;
     }
 
-    # /api/products  /api/donations  /api/notifications  /api/health → product VM
+    # /api/products  /api/donations  /api/notifications  /api/health* → product VM
     location ~ ^/api/(products|donations|notifications|health) {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass http://product:4002;

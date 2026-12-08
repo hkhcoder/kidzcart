@@ -38,8 +38,8 @@ CREATE TABLE IF NOT EXISTS coupons (
 ) ENGINE=InnoDB;
 
 INSERT INTO users (id, name, email, password_hash, created_at) VALUES
-  ('u1', 'Amina Kids', 'amina@example.com', 'password', NOW(6)),
-  ('u2', 'Ben Helper',  'ben@example.com',   'password', NOW(6))
+  ('u1', 'Peter Parker', 'spidy@avengers.com', 'admin@1234', NOW(6)),
+  ('u2', 'Ben Helper',   'ben@example.com',    'password',   NOW(6))
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   email = VALUES(email),
