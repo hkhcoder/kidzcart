@@ -12,9 +12,9 @@ const { donationsRouter } = require("./routes/donations");
 const { notificationsRouter } = require("./routes/notifications");
 
 const upstream = {
-  auth: process.env.AUTH_USER_SERVICE_URL || "http://127.0.0.1:4001",
-  achievements: process.env.ACHIEVEMENTS_SERVICE_URL || "http://127.0.0.1:4006",
-  order: process.env.MARKETPLACE_SERVICE_URL || process.env.ORDER_COUPON_SERVICE_URL || "http://127.0.0.1:4001",
+  auth: process.env.AUTH_USER_SERVICE_URL || "http://localhost:4001",
+  achievements: process.env.ACHIEVEMENTS_SERVICE_URL || "http://localhost:4006",
+  order: process.env.MARKETPLACE_SERVICE_URL || "http://localhost:4001",
 };
 
 const app = express();
