@@ -37,11 +37,11 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-devkit/build-angular:application",
           "options": {
             "outputPath": "dist/kids-marketplace-ui",
             "index": "src/index.html",
-            "main": "src/main.ts",
+            "browser": "src/main.ts",
             "polyfills": [
               "zone.js"
             ],
@@ -79,9 +79,7 @@
               ]
             },
             "development": {
-              "buildOptimizer": false,
               "optimization": false,
-              "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
@@ -96,10 +94,10 @@
           },
           "configurations": {
             "production": {
-              "browserTarget": "kids-marketplace-ui:build:production"
+              "buildTarget": "kids-marketplace-ui:build:production"
             },
             "development": {
-              "browserTarget": "kids-marketplace-ui:build:development"
+              "buildTarget": "kids-marketplace-ui:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -107,7 +105,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "kids-marketplace-ui:build"
+            "buildTarget": "kids-marketplace-ui:build"
           }
         },
         "test": {

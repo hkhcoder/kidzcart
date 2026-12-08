@@ -3,7 +3,7 @@
 # KidzCart — marketplace VM provisioner
 # Installs: Java 21, Maven 3, Tomcat 10.1
 # Configures: Tomcat on port 4001, systemd service
-# Does NOT build or deploy the application — see install-guide.md
+# Does NOT build or deploy the application — see docs/setup-guide.md Step 1
 # =============================================================================
 set -euo pipefail
 
@@ -88,11 +88,11 @@ EOF
 systemctl daemon-reload
 systemctl enable tomcat
 # Note: Tomcat is enabled but NOT started — the WAR must be deployed first.
-# See install-guide.md Step 2 for build and deploy instructions.
+# See docs/setup-guide.md Step 1.
 
 echo "==> [marketplace] Provisioning complete"
 echo "    Java   : $(java -version 2>&1 | head -1)"
 echo "    Maven  : $(mvn -version 2>&1 | head -1)"
 echo "    Tomcat : ${TOMCAT_HOME}  (port ${TOMCAT_PORT}, service: tomcat)"
 echo ""
-echo "    Next: follow install-guide.md Step 1 to build and deploy the WAR."
+echo "    Next: follow docs/setup-guide.md Step 1 to build and deploy the WAR."

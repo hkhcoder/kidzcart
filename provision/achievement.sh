@@ -2,7 +2,7 @@
 # =============================================================================
 # KidzCart — achievement VM provisioner
 # Installs: .NET 8 SDK, Nginx
-# Does NOT configure Nginx, publish, or start the application — see install-guide.md
+# Does NOT configure Nginx, publish, or start the application — see docs/setup-guide.md Step 3
 # =============================================================================
 set -euo pipefail
 
@@ -30,7 +30,7 @@ dotnet --version
 echo "==> [achievement] Installing Nginx"
 apt-get install -y -qq nginx
 systemctl enable nginx
-# Nginx site config and proxy rules are applied manually — see install-guide.md Step 3.
+# Nginx site config is applied manually — see docs/setup-guide.md Step 3.
 
 # =============================================================================
 # 3. Dedicated system user + publish directory
@@ -68,10 +68,10 @@ EOF
 
 systemctl daemon-reload
 # Service is registered but NOT enabled/started — the app must be published first.
-# See install-guide.md Step 3.
+# See docs/setup-guide.md Step 3.
 
 echo "==> [achievement] Provisioning complete"
 echo "    .NET : $(dotnet --version)"
 echo "    Nginx: installed (not yet configured)"
 echo ""
-echo "    Next: follow install-guide.md Step 3 to configure Nginx, publish, and start the service."
+echo "    Next: follow docs/setup-guide.md Step 3 to publish and start the service."

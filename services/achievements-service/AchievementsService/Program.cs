@@ -12,7 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var jwtSecret = builder.Configuration["JWT_SECRET"] ?? "kids-marketplace-local-dev-secret-min-32b!";
+var jwtSecret = builder.Configuration["JWT_SECRET"] ?? throw new InvalidOperationException("JWT_SECRET is required");
 var jwtIssuer = builder.Configuration["JWT_ISSUER"] ?? "kids-marketplace";
 var jwtAudience = builder.Configuration["JWT_AUDIENCE"] ?? "kids-marketplace";
 
@@ -61,10 +61,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
+// HTTPS redirection is intentionally disabled — TLS is terminated at the
+// reverse proxy / ingress level. The container only speaks plain HTTP internally.
 
 app.UseAuthentication();
 app.UseAuthorization();

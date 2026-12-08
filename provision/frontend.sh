@@ -2,7 +2,7 @@
 # =============================================================================
 # KidzCart — frontend VM provisioner
 # Installs: Node.js 20 LTS, Nginx
-# Does NOT configure Nginx, install npm deps, or build Angular — see install-guide.md
+# Does NOT configure Nginx, install npm deps, or build Angular — see docs/setup-guide.md Step 4
 # =============================================================================
 set -euo pipefail
 
@@ -13,8 +13,8 @@ DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 # =============================================================================
 # 1. Node.js 20 LTS (needed for ng build)
 # =============================================================================
-echo "==> [frontend] Installing Node.js 20 LTS"
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+echo "==> [frontend] Installing Node.js 22 LTS"
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y -qq nodejs
 
 node -v
@@ -26,11 +26,11 @@ npm -v
 echo "==> [frontend] Installing Nginx"
 apt-get install -y -qq nginx
 systemctl enable nginx
-# Nginx site config and proxy rules are applied manually — see install-guide.md Step 4.
+# Nginx site config and proxy rules are applied manually — see docs/setup-guide.md Step 4.
 
 echo "==> [frontend] Provisioning complete"
 echo "    Node : $(node -v)"
 echo "    npm  : $(npm -v)"
 echo "    Nginx: installed (not yet configured)"
 echo ""
-echo "    Next: follow install-guide.md Step 4 to configure Nginx, build, and serve the Angular app."
+echo "    Next: follow docs/setup-guide.md Step 4 to configure Nginx, build, and serve the Angular app."

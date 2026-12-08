@@ -1,17 +1,12 @@
 package com.kidsmarket;
-
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 
-@SpringBootApplication(scanBasePackages = "com.kidsmarket")
-public class MarketplaceApplication extends SpringBootServletInitializer {
-
-  @Override
-  protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
-    return builder.sources(MarketplaceApplication.class);
-  }
+@SpringBootApplication(
+    scanBasePackages = "com.kidsmarket",
+    exclude = { UserDetailsServiceAutoConfiguration.class })
+public class MarketplaceApplication {
 
   public static void main(String[] args) {
     SpringApplication.run(MarketplaceApplication.class, args);

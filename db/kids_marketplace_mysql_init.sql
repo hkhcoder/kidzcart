@@ -113,3 +113,11 @@ INSERT INTO orders (user_id, items_json, subtotal, discount_applied, total, coup
   )
 ON DUPLICATE KEY UPDATE
   user_id = VALUES(user_id);
+
+-- =============================================================================
+-- 3) Grant the 'admin' user access to both databases
+--    Must come AFTER CREATE DATABASE so the grants succeed
+-- =============================================================================
+GRANT ALL PRIVILEGES ON kids_marketplace_auth.* TO 'admin'@'%';
+GRANT ALL PRIVILEGES ON kids_marketplace_order.* TO 'admin'@'%';
+FLUSH PRIVILEGES;
