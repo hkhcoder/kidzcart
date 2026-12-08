@@ -82,8 +82,7 @@ app.use("/notifications", notificationsRouter);
 
 // Must match frontend `proxy.conf.js` (/api/products, /api/donations → :4002)
 const port = Number(process.env.PORT || 4002);
-const mongoUri =
-  process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/kids_marketplace";
+const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/kids_marketplace";
 
 mongoose
   .connect(mongoUri)
