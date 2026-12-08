@@ -115,7 +115,10 @@ This produces `target/marketplace-service-0.0.1-SNAPSHOT.war`.
 
 ### Deploy to Tomcat
 
+Remove Tomcat's default ROOT webapp first, then deploy the WAR as ROOT:
+
 ```bash
+sudo rm -rf /opt/tomcat/webapps/ROOT*
 sudo cp target/marketplace-service-0.0.1-SNAPSHOT.war \
         /opt/tomcat/webapps/ROOT.war
 sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
