@@ -61,7 +61,6 @@ SyslogIdentifier=achievements-service
 User=achievements
 Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
-Environment=JWT_SECRET=kids-marketplace-local-dev-secret-min-32b!
 
 [Install]
 WantedBy=multi-user.target

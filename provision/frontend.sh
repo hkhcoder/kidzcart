@@ -13,8 +13,8 @@ DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 # =============================================================================
 # 1. Node.js 20 LTS (needed for ng build)
 # =============================================================================
-echo "==> [frontend] Installing Node.js 20 LTS"
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+echo "==> [frontend] Installing Node.js 22 LTS"
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y -qq nodejs
 
 node -v

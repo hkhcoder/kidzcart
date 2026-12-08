@@ -13,8 +13,8 @@ DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 # =============================================================================
 # 1. Node.js 20 LTS
 # =============================================================================
-echo "==> [product] Installing Node.js 20 LTS"
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+echo "==> [product] Installing Node.js 22 LTS"
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y -qq nodejs
 
 node -v

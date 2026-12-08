@@ -55,7 +55,7 @@ Vagrant.configure("2") do |config|
 
   # ── infra VM ───────────────────────────────────────────────────────────────
 
-  # MySQL 8, MongoDB 7, Redis 7, RabbitMQ 3
+  # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
   config.vm.define "infra" do |m|
     m.vm.hostname = "infra"
     m.vm.network "private_network", ip: "192.168.56.14"

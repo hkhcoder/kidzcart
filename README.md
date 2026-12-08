@@ -33,10 +33,10 @@ Browser
 | coupon-worker        | Node.js                 | —    | product     |
 | notification-worker  | Node.js                 | —    | product     |
 | achievements-service | .NET 8 / ASP.NET Core   | 4006 | achievement |
-| MySQL 8              | MySQL                   | 3306 | infra       |
-| MongoDB 7            | MongoDB                 | 27017| infra       |
+| MySQL 8.4            | MySQL                   | 3306 | infra       |
+| MongoDB 8.0          | MongoDB                 | 27017| infra       |
 | Redis 7              | Redis                   | 6379 | infra       |
-| RabbitMQ 3           | RabbitMQ                | 5672 | infra       |
+| RabbitMQ 4           | RabbitMQ                | 5672 | infra       |
 
 ---
 
@@ -122,11 +122,11 @@ vagrant destroy -f
 kidzcart/
 ├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
 ├── provision/
-│   ├── infra.sh                        # MySQL, MongoDB, Redis, RabbitMQ
+│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
 │   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
-│   ├── product.sh                      # Node.js 20, PM2
+│   ├── product.sh                      # Node.js 22, PM2
 │   ├── achievement.sh                  # .NET 8 SDK, Nginx
-│   └── frontend.sh                     # Node.js 20, Nginx
+│   └── frontend.sh                     # Node.js 22, Nginx
 ├── docs/
 │   └── setup-guide.md                  # Step-by-step application setup
 │

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — infra VM provisioner
-# Installs: MySQL 8, MongoDB 7, Redis 7, RabbitMQ 3 (Erlang 26)
+# Installs: MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4 (Erlang 27)
 # Configures each service to listen on 0.0.0.0 and start on boot.
 # =============================================================================
 set -euo pipefail
@@ -11,13 +11,33 @@ MYSQL_ADMIN_PASS="Admin@1234"
 PRIVATE_NET="192.168.56.%"
 
 echo "==> [infra] System update"
+# Remove any stale MySQL repo that may have been left from a previous run
+rm -f /etc/apt/sources.list.d/mysql.list
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
-# 1. MySQL 8
+# 1. MySQL 8.4 LTS
 # =============================================================================
-echo "==> [infra] Installing MySQL 8"
+echo "==> [infra] Installing MySQL 8.4 LTS"
+
+apt-get install -y -qq wget gnupg ca-certificates lsb-release
+
+# Fetch the current mysql-apt-config package name dynamically to avoid
+# hardcoding a version with an expired GPG key
+MYSQL_APT=$(wget -qO- https://dev.mysql.com/downloads/repo/apt/ \
+    | grep -oE "mysql-apt-config_[0-9.]+-[0-9]+_all\.deb" | head -1)
+
+wget -q "https://dev.mysql.com/get/${MYSQL_APT}" -O /tmp/mysql-apt-config.deb
+
+# Pre-select mysql-8.4-lts to skip the interactive prompt
+echo "mysql-apt-config mysql-apt-config/select-server select mysql-8.4-lts" \
+    | debconf-set-selections
+
+DEBIAN_FRONTEND=noninteractive dpkg -i /tmp/mysql-apt-config.deb
+rm /tmp/mysql-apt-config.deb
+
+apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mysql-server
 
 # Listen on all interfaces
@@ -50,15 +70,15 @@ SQL
 systemctl restart mysql
 
 # =============================================================================
-# 2. MongoDB 7
+# 2. MongoDB 8.0
 # =============================================================================
-echo "==> [infra] Installing MongoDB 7"
-curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc \
-    | gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+echo "==> [infra] Installing MongoDB 8.0"
+curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc \
+    | gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
 
-echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] \
-https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/7.0 multiverse" \
-    | tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] \
+https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" \
+    | tee /etc/apt/sources.list.d/mongodb-org-8.0.list
 
 apt-get update -qq
 apt-get install -y -qq mongodb-org
@@ -82,42 +102,57 @@ systemctl enable --now redis-server
 systemctl restart redis-server
 
 # =============================================================================
-# 4. RabbitMQ 3 (with cross-architecture Erlang support)
+# 4. RabbitMQ 4 (Erlang 27)
 # =============================================================================
-echo "==> [infra] Installing Erlang + RabbitMQ 3"
+echo "==> [infra] Installing Erlang + RabbitMQ 4"
 apt-get install -y -qq curl gnupg apt-transport-https software-properties-common
 
-# Detect the system architecture automatically
+# Detect architecture
 SYS_ARCH=$(dpkg --print-architecture)
 
-# Import Team RabbitMQ's signing key
-curl -1sLf "https://github.com/rabbitmq/signing-keys/releases/download/3.0/rabbitmq-release-signing-key.asc" \
-    | gpg --dearmor \
-    | tee /usr/share/keyrings/com.rabbitmq.team.gpg > /dev/null
-
-# Purge any old, broken repository files and preference settings
+# Clean up any old RabbitMQ repo files
 rm -f /etc/apt/sources.list.d/rabbitmq.list
 rm -f /etc/apt/preferences.d/rabbitmq
-add-apt-repository --remove -y ppa:rabbitmq/rabbitmq-erlang || true
+add-apt-repository --remove -y ppa:rabbitmq/rabbitmq-erlang    || true
+add-apt-repository --remove -y ppa:rabbitmq/rabbitmq-erlang-26 || true
 
 if [ "$SYS_ARCH" = "arm64" ]; then
-    echo "==> [infra] Apple Silicon / ARM64 detected. Using Launchpad Erlang-26 PPA..."
+    echo "==> [infra] ARM64 detected — using Launchpad for Erlang + RabbitMQ repo for server"
 
+    # Signing keys
+    curl -1sLf "https://keys.openpgp.org/vks/v1/by-fingerprint/0A9AF2115F4687BD29803A206B73A36E6026DFCA" \
+        | gpg --dearmor \
+        | tee /usr/share/keyrings/com.rabbitmq.team.gpg > /dev/null
+
+    curl -1sLf "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xf77f1eda57ebb1cc" \
+        | gpg --dearmor \
+        | tee /usr/share/keyrings/net.launchpad.ppa.rabbitmq.erlang.gpg > /dev/null
+
+    # Erlang from Launchpad (supports arm64)
+    tee /etc/apt/sources.list.d/erlang.list <<EOF
+deb [arch=arm64 signed-by=/usr/share/keyrings/net.launchpad.ppa.rabbitmq.erlang.gpg] http://ppa.launchpad.net/rabbitmq/rabbitmq-erlang/ubuntu noble main
+EOF
+
+    # RabbitMQ server repo
     tee /etc/apt/sources.list.d/rabbitmq.list <<EOF
 deb [arch=arm64 signed-by=/usr/share/keyrings/com.rabbitmq.team.gpg] https://deb1.rabbitmq.com/rabbitmq-server/ubuntu/noble noble main
 deb [arch=arm64 signed-by=/usr/share/keyrings/com.rabbitmq.team.gpg] https://deb2.rabbitmq.com/rabbitmq-server/ubuntu/noble noble main
 EOF
 
-    add-apt-repository -y ppa:rabbitmq/rabbitmq-erlang-26
-
-    tee /etc/apt/preferences.d/rabbitmq <<EOF
+    # Pin Erlang from Launchpad
+    tee /etc/apt/preferences.d/erlang <<EOF
 Package: erlang*
-Pin: release o=LP-PPA-rabbitmq-rabbitmq-erlang-26
-Pin-Priority: 1000
+Pin: origin ppa.launchpad.net
+Pin-Priority: 1001
 EOF
 
 else
-    echo "==> [infra] Intel/AMD64 detected. Using official RabbitMQ Cloudsmith mirrors..."
+    echo "==> [infra] AMD64 detected — using Team RabbitMQ repos for Erlang + server"
+
+    # Single signing key for both Erlang and server repos
+    curl -1sLf "https://keys.openpgp.org/vks/v1/by-fingerprint/0A9AF2115F4687BD29803A206B73A36E6026DFCA" \
+        | gpg --dearmor \
+        | tee /usr/share/keyrings/com.rabbitmq.team.gpg > /dev/null
 
     tee /etc/apt/sources.list.d/rabbitmq.list <<EOF
 deb [arch=amd64 signed-by=/usr/share/keyrings/com.rabbitmq.team.gpg] https://deb1.rabbitmq.com/rabbitmq-erlang/ubuntu/noble noble main
@@ -141,8 +176,8 @@ apt-get install -y --fix-missing rabbitmq-server
 rabbitmq-plugins enable rabbitmq_management
 systemctl enable --now rabbitmq-server
 
-# Create guest user with admin rights
-rabbitmqctl add_user guest guest || true
+# guest user is created by default in RabbitMQ 4 but only allows localhost access.
+# Update it to allow remote access and set it as administrator.
 rabbitmqctl set_user_tags guest administrator
 rabbitmqctl set_permissions -p / guest ".*" ".*" ".*"
 

@@ -17,11 +17,11 @@
 
 | VM          | Hostname    | IP             | What's pre-installed                      |
 |-------------|-------------|----------------|-------------------------------------------|
-| infra       | infra       | 192.168.56.14  | MySQL 8, MongoDB 7, Redis 7, RabbitMQ 3   |
+| infra       | infra       | 192.168.56.14  | MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4   |
 | marketplace | marketplace | 192.168.56.11  | Java 21, Maven, Tomcat 10 (port 4001)     |
-| product     | product     | 192.168.56.12  | Node.js 20, PM2                           |
+| product     | product     | 192.168.56.12  | Node.js 22, PM2                           |
 | achievement | achievement | 192.168.56.13  | .NET 8 SDK, Nginx                         |
-| frontend    | frontend    | 192.168.56.10  | Node.js 20, Nginx                         |
+| frontend    | frontend    | 192.168.56.10  | Node.js 22, Nginx                         |
 
 ```bash
 vagrant ssh <vm-name>   # e.g. vagrant ssh marketplace
@@ -35,7 +35,7 @@ vagrant ssh <vm-name>   # e.g. vagrant ssh marketplace
 Step 0 — infra VM        MySQL init script + MongoDB seed
 Step 1 — marketplace VM  Build WAR → Deploy to Tomcat
 Step 2 — product VM      Configure .env → Start PM2
-Step 3 — achievement VM  Publish .NET → Start Kestrel
+Step 3 — achievement VM  Publish .NET → Start Kestrel + Nginx
 Step 4 — frontend VM     npm install → ng build → Start Nginx
 ```
 
@@ -51,13 +51,13 @@ data must be loaded manually.
 vagrant ssh infra
 ```
 
-### 0.0 Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 ```
 
-### 0.1 Run the MySQL schema + seed script
+### Run the MySQL schema + seed script
 
 ```bash
 mysql -u admin -p'Admin@1234' < /opt/kidzcart/db/kids_marketplace_mysql_init.sql
@@ -73,7 +73,7 @@ mysql -u admin -p'Admin@1234' -e "USE kids_marketplace_order; SHOW TABLES;"
 # Expected: coupons, orders
 ```
 
-### 0.2 Run the MongoDB seed script
+### Run the MongoDB seed script
 
 ```bash
 mongosh "mongodb://127.0.0.1:27017/kids_marketplace" \
@@ -96,19 +96,13 @@ mongosh "mongodb://127.0.0.1:27017/kids_marketplace" \
 vagrant ssh marketplace
 ```
 
-### 1.0 Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 ```
 
-### 1.1 Stop Tomcat
-
-```bash
-sudo systemctl stop tomcat
-```
-
-### 1.2 Build the WAR
+### Build the WAR
 
 ```bash
 cd /opt/kidzcart/services/marketplace-service
@@ -117,24 +111,23 @@ mvn package -DskipTests
 
 This produces `target/marketplace-service-0.0.1-SNAPSHOT.war`.
 
-### 1.3 Deploy to Tomcat
+### Deploy to Tomcat
 
 ```bash
-sudo rm -rf /opt/tomcat/webapps/ROOT*
 sudo cp target/marketplace-service-0.0.1-SNAPSHOT.war \
         /opt/tomcat/webapps/ROOT.war
 sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
 sudo systemctl start tomcat
 ```
 
-### 1.4 Watch the startup log
+### Watch the startup log
 
 ```bash
 sudo tail -f /opt/tomcat/logs/catalina.out
 # Wait for: Started MarketplaceApplication in [X] seconds
 ```
 
-### 1.5 Verify
+### Verify
 
 ```bash
 curl http://localhost:4001/health
@@ -149,13 +142,13 @@ curl http://localhost:4001/health
 vagrant ssh product
 ```
 
-### 2.0 Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 ```
 
-### 2.1 Copy the environment config
+### Copy the environment config
 
 The `.env.example` file already has all VM hostnames configured. Just copy it:
 
@@ -164,38 +157,38 @@ cp /opt/kidzcart/services/product-donation-service/.env.example \
    /opt/kidzcart/services/product-donation-service/.env
 ```
 
-### 2.2 Install dependencies
+### Install dependencies
 
 ```bash
 cd /opt/kidzcart/services/product-donation-service
 npm install
 ```
 
-### 2.3 Start with PM2 and enable on boot
+### Start with PM2 and enable on boot
 
 The `ecosystem.config.js` is already in the repo — it starts the API server,
 coupon worker and notification worker as three separate PM2 processes.
 
 > **Important:** Run all PM2 commands as `root` (via `sudo -i`). PM2 saves the
-> process list to the current user's home (`/root/.pm2`). The systemd startup
-> hook must match the same user — otherwise PM2 won't restore processes on reboot.
+> process list to `/root/.pm2`. The systemd startup hook must run as the same
+> user — otherwise PM2 won't restore processes on reboot.
 
 ```bash
 sudo -i
 cd /opt/kidzcart/services/product-donation-service
-
 pm2 start ecosystem.config.js
-
-# Generate the systemd startup hook for root
-pm2 startup systemd -u root --hp /root
-# PM2 prints a command — copy and run it exactly as shown, e.g.:
-# sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u root --hp /root
-
-# Save the process list — this is what gets restored on every reboot
 pm2 save
 ```
 
-### 2.4 Verify
+After `pm2 save`, run the startup hook command:
+
+```bash
+pm2 startup systemd -u root --hp /root
+```
+
+> PM2 will print a `sudo env PATH=...` command. Copy it and run it exactly as shown.
+
+### Verify
 
 ```bash
 pm2 status
@@ -210,29 +203,28 @@ curl http://localhost:4002/health
 vagrant ssh achievement
 ```
 
-### 3.0 Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 ```
 
-### 3.1 Publish the application
+### Publish the application
 
 ```bash
 cd /opt/kidzcart/services/achievements-service/AchievementsService
-dotnet publish AchievementsService.csproj -c Release -o /opt/achievements
+dotnet publish AchievementsService.csproj -c Release -o /tmp/achievements
+sudo cp -r /tmp/achievements/* /opt/achievements/
 sudo chown -R achievements:achievements /opt/achievements
 ```
 
-### 3.2 Enable and start the Kestrel systemd service
-
-The systemd unit was created by the provisioning script. Enable and start it:
+### Enable and start the Kestrel systemd service
 
 ```bash
 sudo systemctl enable --now achievements
 ```
 
-### 3.3 Configure Nginx
+### Configure Nginx
 
 ```bash
 sudo tee /etc/nginx/sites-available/achievements <<'EOF'
@@ -241,15 +233,9 @@ server {
     server_name achievement;
 
     location / {
-        proxy_pass         http://127.0.0.1:5006;
-        proxy_http_version 1.1;
-        proxy_set_header   Upgrade $http_upgrade;
-        proxy_set_header   Connection keep-alive;
-        proxy_set_header   Host $host;
-        proxy_set_header   X-Real-IP $remote_addr;
-        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header   X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
+        proxy_pass http://127.0.0.1:5006;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
     }
 }
 EOF
@@ -258,26 +244,15 @@ sudo ln -sf /etc/nginx/sites-available/achievements \
             /etc/nginx/sites-enabled/achievements
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
+sudo systemctl restart nginx
 ```
 
-### 3.4 Start Nginx
+### Verify
 
 ```bash
-sudo systemctl start nginx
-```
-
-### 3.5 Verify
-
-```bash
-# Kestrel direct (internal port — bypasses Nginx)
-curl http://127.0.0.1:5006/health
+curl http://achievement:4006/health
 # Expected: {"ok":true,"service":"achievements"}
 
-# Via Nginx on port 4006 (the path other VMs use)
-curl http://127.0.0.1:4006/health
-curl http://achievement:4006/health
-
-# Check logs
 sudo journalctl -u achievements -n 30
 ```
 
@@ -289,20 +264,20 @@ sudo journalctl -u achievements -n 30
 vagrant ssh frontend
 ```
 
-### 4.0 Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 ```
 
-### 4.1 Install dependencies
+### Install dependencies
 
 ```bash
 cd /opt/kidzcart/frontend/kids-marketplace-ui
 npm install
 ```
 
-### 4.2 Build for production
+### Build for production
 
 The frontend VM has 512 MB RAM — set the Node heap limit to avoid OOM:
 
@@ -312,7 +287,7 @@ node --max-old-space-size=400 \
 # Output: dist/kids-marketplace-ui/
 ```
 
-### 4.3 Configure Nginx
+### Configure Nginx
 
 ```bash
 sudo tee /etc/nginx/sites-available/kidzcart <<'EOF'
@@ -358,15 +333,10 @@ sudo ln -sf /etc/nginx/sites-available/kidzcart \
             /etc/nginx/sites-enabled/kidzcart
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
+sudo systemctl restart nginx
 ```
 
-### 4.4 Start Nginx
-
-```bash
-sudo systemctl start nginx
-```
-
-### 4.5 Verify
+### Verify
 
 Open a browser on your host:
 
@@ -375,28 +345,26 @@ http://frontend
 # or http://192.168.56.10
 ```
 
-The KidzCart UI should load and be able to browse products.
-
 ---
 
 ## Post-Setup Verification
 
-Run these from your host to confirm all services are reachable:
-
 ```bash
-# Infra
-mysql -h infra -u admin -p'Admin@1234' -e "SHOW DATABASES;"
-mongosh "mongodb://infra:27017/kids_marketplace" --eval "db.products.countDocuments()"
-redis-cli -h infra ping
-# RabbitMQ UI: http://infra:15672  (guest/guest)
+# infra
+vagrant ssh infra -c "mysql -u admin -p'Admin@1234' -e 'SHOW DATABASES;'"
+vagrant ssh infra -c "mongosh --quiet 'mongodb://127.0.0.1:27017/kids_marketplace' --eval 'db.products.countDocuments()'"
+vagrant ssh infra -c "redis-cli ping"
 
-# Backend services
-curl http://marketplace:4001/health
-curl http://product:4002/health
-curl http://achievement:4006/health
+# backend services
+vagrant ssh marketplace -c "curl -s http://localhost:4001/health"
+vagrant ssh product -c "curl -s http://localhost:4002/health"
+vagrant ssh achievement -c "curl -s http://localhost:4006/health"
 
-# Frontend
-curl http://frontend
+# RabbitMQ UI — open in browser
+# http://infra:15672  (guest / guest)
+
+# Frontend — open in browser
+# http://frontend  or  http://192.168.56.10
 ```
 
 ---
@@ -404,20 +372,17 @@ curl http://frontend
 ## Restarting Services After a Reboot
 
 ```bash
-# infra — all services managed by systemd, start automatically
+# infra — all services start automatically via systemd
 
 # marketplace
-vagrant ssh marketplace
-sudo systemctl start tomcat
+vagrant ssh marketplace -c "sudo systemctl start tomcat"
 
 # product
-vagrant ssh product
-sudo -i
-pm2 resurrect   # restores the saved process list
+vagrant ssh product -c "sudo -i pm2 resurrect"
 
-# achievement — both Kestrel and Nginx start automatically on boot
+# achievement — Kestrel and Nginx start automatically via systemd
 
-# frontend — Nginx starts automatically on boot
+# frontend — Nginx starts automatically via systemd
 ```
 
 ---
@@ -426,33 +391,29 @@ pm2 resurrect   # restores the saved process list
 
 ### Tomcat starts but Spring fails (datasource error)
 
-Check `application.properties` has the correct infra IP and credentials:
+Check `application.properties` has the correct infra hostname and credentials:
 
 ```bash
+vagrant ssh marketplace
 cat /opt/tomcat/webapps/ROOT/WEB-INF/classes/application.properties
 sudo tail -50 /opt/tomcat/logs/catalina.out
 ```
 
-### npm install fails with EPROTO symlink error
-
-VirtualBox shared folders don't support symlinks. Since the repo is cloned to
-`/opt/kidzcart` (a native filesystem path) this should not occur. If it does,
-confirm you are working from `/opt/kidzcart` and not a shared folder mount.
-
 ### PM2 process keeps restarting
 
 ```bash
+vagrant ssh product
 pm2 logs product-server --lines 50
 ```
 
-Confirm `.env` exists and all hostnames/ports are reachable from the product VM.
+Confirm `.env` exists and all hostnames are reachable from the product VM.
 
 ### .NET service not reachable
 
 ```bash
+vagrant ssh achievement
 sudo systemctl status achievements nginx
 sudo journalctl -u achievements -n 50
-sudo nginx -t
 ```
 
 ### Angular build fails — out of memory
@@ -464,10 +425,8 @@ node --max-old-space-size=400 \
 
 ### MySQL connection refused from marketplace VM
 
-Confirm MySQL is listening on all interfaces and the admin user has remote access:
-
 ```bash
-# On infra VM
+vagrant ssh infra
 sudo ss -tlnp | grep 3306
 mysql -u admin -p'Admin@1234' -e "SELECT user, host FROM mysql.user WHERE user='admin';"
 ```
