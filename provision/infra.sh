@@ -115,7 +115,7 @@ systemctl enable --now redis-server
 systemctl restart redis-server
 
 # =============================================================================
-# 4. RabbitMQ 4 (Erlang 27)
+# 4. RabbitMQ 4 (Erlang 29)
 # =============================================================================
 echo "==> [infra] Installing Erlang + RabbitMQ 4"
 apt-get install -y -qq curl gnupg apt-transport-https software-properties-common

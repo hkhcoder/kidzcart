@@ -115,10 +115,14 @@ This produces `target/marketplace-service-0.0.1-SNAPSHOT.war`.
 
 ### Deploy to Tomcat
 
-Remove Tomcat's default ROOT webapp first, then deploy the WAR as ROOT:
+Remove Tomcat's default ROOT webapp first, then deploy the WAR as ROOT.
+`/opt/tomcat/webapps` is readable only by the `tomcat` user, so the delete must
+run inside `sudo sh -c` (a plain `sudo rm -rf .../ROOT*` silently does nothing,
+the default ROOT app stays, and every API call returns 404):
 
 ```bash
-sudo rm -rf /opt/tomcat/webapps/ROOT*
+sudo systemctl stop tomcat
+sudo sh -c 'rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war /opt/tomcat/work/Catalina'
 sudo cp target/marketplace-service-0.0.1-SNAPSHOT.war \
         /opt/tomcat/webapps/ROOT.war
 sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
