@@ -120,6 +120,29 @@ kidzcart/
 
 ---
 
+## Running the Tests
+
+Each service has its own unit tests. None of them needs a database, Redis or
+RabbitMQ: those are replaced with test doubles.
+
+| Service | Framework | Command (run in the service folder) | Tests |
+|---|---|---|---|
+| marketplace-service | JUnit 5, Mockito, MockMvc | `mvn test` | 25 |
+| product-donation-service | Node.js test runner | `npm ci && npm test` | 18 |
+| achievements-service | xUnit v3, ASP.NET Core test host | `dotnet test --project AchievementsService.Tests` | 15 |
+| frontend (kids-marketplace-ui) | Vitest + jsdom via `ng test` | `npm ci && npx ng test --watch=false` | 28 |
+
+Reports for CI servers:
+
+- **Maven:** JUnit XML in `target/surefire-reports/`
+- **Node:** `npm run test:ci` writes JUnit XML to `test-results/junit.xml`
+- **.NET:** `dotnet test --project AchievementsService.Tests -- --report-xunit-junit` writes JUnit XML under `TestResults/` (`--report-xunit-trx` for TRX)
+
+No local toolchain? Run any of them in the official images, for example
+`docker run --rm -v "$PWD:/app" -w /app maven:3.9-eclipse-temurin-21-alpine mvn test`.
+
+---
+
 ## Demo Credentials
 
 Two demo accounts are seeded in MySQL:
