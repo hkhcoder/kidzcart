@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 
 import { AchievementsService, AchievementsMeResponse } from '../../services/achievements.service';
 import { Donation } from '../../models/donation';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-achievements',
   templateUrl: './achievements.component.html',

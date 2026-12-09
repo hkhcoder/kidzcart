@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 export interface FooterLink {
   label: string;
@@ -13,6 +13,7 @@ export interface FooterSection {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-site-footer',
   templateUrl: './site-footer.component.html',

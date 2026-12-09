@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 
@@ -17,6 +17,7 @@ const LS_LATEST_COUPON = 'km_latest_coupon';
 const PREVIEW_LIMIT = 2;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-profile',
   templateUrl: './profile.component.html',
