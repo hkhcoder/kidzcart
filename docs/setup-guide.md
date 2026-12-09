@@ -19,9 +19,9 @@
 |-------------|-------------|----------------|-------------------------------------------|
 | infra       | infra       | 192.168.56.14  | MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4   |
 | marketplace | marketplace | 192.168.56.11  | Java 21, Maven, Tomcat 10 (port 4001)     |
-| product     | product     | 192.168.56.12  | Node.js 22, PM2                           |
+| product     | product     | 192.168.56.12  | Node.js 24, PM2                           |
 | achievement | achievement | 192.168.56.13  | .NET 10 SDK, Nginx                         |
-| frontend    | frontend    | 192.168.56.10  | Node.js >=22.22.3, Nginx                         |
+| frontend    | frontend    | 192.168.56.10  | Node.js 24, Nginx                         |
 
 ```bash
 vagrant ssh <vm-name>   # e.g. vagrant ssh marketplace
@@ -265,7 +265,7 @@ sudo journalctl -u achievements -n 30
 
 ## Step 4 — frontend VM: Build and serve the Angular app (v22)
 
-> **Node.js requirement:** Angular 22.3.x requires Node.js 22.22.3 or later (or a supported newer major). Check `node -v` on the frontend VM before running `npm ci` or `ng build`.
+> **Node.js requirement:** Angular 22.3.x requires Node.js 24.15.0 or later on the Node 24 line. Check `node -v` on the frontend VM before running `npm ci` or `ng build`.
 
 ```bash
 vagrant ssh frontend

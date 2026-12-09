@@ -124,9 +124,9 @@ kidzcart/
 ├── provision/
 │   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4
 │   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
-│   ├── product.sh                      # Node.js 22, PM2
+│   ├── product.sh                      # Node.js 24, PM2
 │   ├── achievement.sh                  # .NET 10 SDK, Nginx
-│   └── frontend.sh                     # Node.js 22, Nginx
+│   └── frontend.sh                     # Node.js 24, Nginx
 ├── docs/
 │   └── setup-guide.md                  # Step-by-step application setup
 │

@@ -75,7 +75,7 @@ Vagrant.configure("2") do |config|
 
   # ── product VM ─────────────────────────────────────────────────────────────
 
-  # Node.js 20 LTS, PM2
+  # Node.js 24 LTS, PM2
   config.vm.define "product" do |m|
     m.vm.hostname = "product"
     m.vm.network "private_network", ip: "192.168.56.12"
@@ -95,7 +95,7 @@ Vagrant.configure("2") do |config|
 
   # ── frontend VM ────────────────────────────────────────────────────────────
 
-  # Node.js 20 LTS, Nginx (serves Angular dist + API proxy rules)
+  # Node.js 24 LTS, Nginx (serves Angular dist + API proxy rules)
   config.vm.define "frontend" do |m|
     m.vm.hostname = "frontend"
     m.vm.network "private_network", ip: "192.168.56.10"
