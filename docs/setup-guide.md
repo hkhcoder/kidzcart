@@ -54,7 +54,8 @@ vagrant ssh infra
 ### Clone the repository
 
 ```bash
-git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Run the MySQL schema + seed script
@@ -101,7 +102,8 @@ vagrant ssh marketplace
 ### Clone the repository
 
 ```bash
-git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Build the WAR
@@ -154,7 +156,8 @@ vagrant ssh product
 ### Clone the repository
 
 ```bash
-git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Copy the environment config
@@ -215,7 +218,8 @@ vagrant ssh achievement
 ### Clone the repository
 
 ```bash
-git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Publish the application
@@ -278,7 +282,8 @@ vagrant ssh frontend
 ### Clone the repository
 
 ```bash
-git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Install dependencies
