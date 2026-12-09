@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
@@ -53,30 +53,47 @@ export class ProfileComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.error = null;
-    try {
-      const userId = this.auth.userId;
-      if (!userId) return;
+    const userId = this.auth.userId;
+    if (!userId) return;
 
-      const me = await this.auth.fetchMe();
-      this.user = me.user;
+    // Load independent profile sections independently. A failure in one API must
+    // not prevent the order or donation history from being displayed.
+    const [meResult, ordersResult, donationsResult] = await Promise.allSettled([
+      this.auth.fetchMe(),
+      this.ordersService.listOrders(userId),
+      this.donationApi.listDonations(userId),
+    ] as const);
 
-      this.latestCoupon = this.getLatestCoupon();
-      if (this.latestCoupon) {
-        try {
-          this.couponValidation = await this.ordersService.validateCoupon(this.latestCoupon);
-        } catch {
-          this.couponValidation = null;
-        }
+    const failures: string[] = [];
+    if (meResult.status === 'fulfilled') {
+      this.user = meResult.value.user;
+    } else {
+      failures.push('Could not load account details.');
+    }
+
+    if (ordersResult.status === 'fulfilled') {
+      this.orders = Array.isArray(ordersResult.value) ? ordersResult.value : [];
+    } else {
+      failures.push('Could not load order history.');
+    }
+
+    if (donationsResult.status === 'fulfilled') {
+      this.donationsList = Array.isArray(donationsResult.value) ? donationsResult.value : [];
+    } else {
+      failures.push('Could not load donation history.');
+    }
+
+    this.latestCoupon = this.getLatestCoupon();
+    if (this.latestCoupon) {
+      try {
+        this.couponValidation = await this.ordersService.validateCoupon(this.latestCoupon);
+      } catch {
+        this.couponValidation = null;
       }
+    }
 
-      this.orders = await this.ordersService.listOrders(userId);
-      this.donationsList = await this.donationApi.listDonations(userId);
-    } catch (e: any) {
-      this.error = e?.message ?? 'Failed to load profile';
-    }
-    if (this.auth.userId) {
-      await this.loadNotifications();
-    }
+    this.error = failures.length ? failures.join(' ') : null;
+    await this.loadNotifications();
   }
 
   private getLatestCoupon(): string | null {
@@ -119,7 +136,7 @@ export class ProfileComponent implements OnInit {
     this.redisError = null;
     this.redisBody = null;
     try {
-      const res = await firstValueFrom(this.http.get<Record<string, unknown>>('/api/health/redis'));
+      const res = await firstValueFrom(this.http.get<Record<string, unknown>>('/api/health/redis').pipe(timeout({ first: 6000 })));
       this.redisBody = res;
       this.redisState = 'done';
     } catch (e: any) {
@@ -134,7 +151,7 @@ export class ProfileComponent implements OnInit {
     this.rabbitError = null;
     this.rabbitBody = null;
     try {
-      const res = await firstValueFrom(this.http.get<Record<string, unknown>>('/api/health/rabbit'));
+      const res = await firstValueFrom(this.http.get<Record<string, unknown>>('/api/health/rabbit').pipe(timeout({ first: 6000 })));
       this.rabbitBody = res;
       this.rabbitState = 'done';
     } catch (e: any) {

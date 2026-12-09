@@ -20,6 +20,12 @@ apt-get install -y -qq nodejs
 node -v
 npm -v
 
+# Angular 22.3.x requires Node.js >=22.22.3 (or a supported newer major).
+node -e 'const [major, minor, patch] = process.versions.node.split(".").map(Number); if (!(major > 22 || (major === 22 && (minor > 22 || (minor === 22 && patch >= 3))))) process.exit(1)' || {
+  echo "ERROR: Angular 22 requires Node.js 22.22.3 or later. Installed: $(node -v)"
+  exit 1
+}
+
 # =============================================================================
 # 2. Nginx
 # =============================================================================

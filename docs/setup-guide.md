@@ -21,7 +21,7 @@
 | marketplace | marketplace | 192.168.56.11  | Java 21, Maven, Tomcat 10 (port 4001)     |
 | product     | product     | 192.168.56.12  | Node.js 22, PM2                           |
 | achievement | achievement | 192.168.56.13  | .NET 8 SDK, Nginx                         |
-| frontend    | frontend    | 192.168.56.10  | Node.js 22, Nginx                         |
+| frontend    | frontend    | 192.168.56.10  | Node.js >=22.22.3, Nginx                         |
 
 ```bash
 vagrant ssh <vm-name>   # e.g. vagrant ssh marketplace
@@ -36,7 +36,7 @@ Step 0 — infra VM        MySQL init script + MongoDB seed
 Step 1 — marketplace VM  Build WAR → Deploy to Tomcat
 Step 2 — product VM      Configure .env → Start PM2
 Step 3 — achievement VM  Publish .NET → Start Kestrel + Nginx
-Step 4 — frontend VM     npm install → ng build → Start Nginx
+Step 4 — frontend VM     npm ci → ng build → Start Nginx
 ```
 
 ---
@@ -264,6 +264,8 @@ sudo journalctl -u achievements -n 30
 ---
 
 ## Step 4 — frontend VM: Build and serve the Angular app (v22)
+
+> **Node.js requirement:** Angular 22.3.x requires Node.js 22.22.3 or later (or a supported newer major). Check `node -v` on the frontend VM before running `npm ci` or `ng build`.
 
 ```bash
 vagrant ssh frontend
