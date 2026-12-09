@@ -52,6 +52,8 @@ lerna-debug.log*
 # Test / coverage
 coverage/
 **/coverage/
+test-results/
+**/TestResults/
 .nyc_output/
 libpeerconnection.log
 
