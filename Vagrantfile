@@ -55,7 +55,7 @@ Vagrant.configure("2") do |config|
 
   # ── infra VM ───────────────────────────────────────────────────────────────
 
-  # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
+  # MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4
   config.vm.define "infra" do |m|
     m.vm.hostname = "infra"
     m.vm.network "private_network", ip: "192.168.56.14"
@@ -65,7 +65,7 @@ Vagrant.configure("2") do |config|
 
   # ── marketplace VM ─────────────────────────────────────────────────────────
 
-  # Java 21, Maven, Tomcat 10 (port 4001)
+  # Java 21, Maven 3.9, Tomcat 11 (port 4001)
   config.vm.define "marketplace" do |m|
     m.vm.hostname = "marketplace"
     m.vm.network "private_network", ip: "192.168.56.11"
@@ -75,7 +75,7 @@ Vagrant.configure("2") do |config|
 
   # ── product VM ─────────────────────────────────────────────────────────────
 
-  # Node.js 20 LTS, PM2
+  # Node.js 24 LTS, PM2
   config.vm.define "product" do |m|
     m.vm.hostname = "product"
     m.vm.network "private_network", ip: "192.168.56.12"
@@ -85,7 +85,7 @@ Vagrant.configure("2") do |config|
 
   # ── achievement VM ─────────────────────────────────────────────────────────
 
-  # .NET 8 SDK, Nginx (reverse proxy for Kestrel on port 4006)
+  # .NET 10 SDK, Nginx (reverse proxy for Kestrel on port 4006)
   config.vm.define "achievement" do |m|
     m.vm.hostname = "achievement"
     m.vm.network "private_network", ip: "192.168.56.13"
@@ -95,7 +95,7 @@ Vagrant.configure("2") do |config|
 
   # ── frontend VM ────────────────────────────────────────────────────────────
 
-  # Node.js 20 LTS, Nginx (serves Angular dist + API proxy rules)
+  # Node.js 24 LTS, Nginx (serves Angular dist + API proxy rules)
   config.vm.define "frontend" do |m|
     m.vm.hostname = "frontend"
     m.vm.network "private_network", ip: "192.168.56.10"

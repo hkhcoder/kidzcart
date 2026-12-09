@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { API_BASE_URL } from '../config';
+
+const API_REQUEST_TIMEOUT_MS = 15000;
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -31,26 +33,34 @@ export class ApiService {
         }
       }
     }
-    return await firstValueFrom(this.http.get<T>(url, { headers, params: httpParams }));
+    return await firstValueFrom(
+      this.http.get<T>(url, { headers, params: httpParams }).pipe(timeout({ first: API_REQUEST_TIMEOUT_MS }))
+    );
   }
 
   /** Binary or non-JSON GET (e.g. downloadable PDF certificate). */
   async getBlob(path: string, token?: string | null): Promise<Blob> {
     const url = `${API_BASE_URL}${path}`;
     const headers = this.buildHeaders(token, false);
-    return await firstValueFrom(this.http.get(url, { headers, responseType: 'blob' }));
+    return await firstValueFrom(
+      this.http.get(url, { headers, responseType: 'blob' }).pipe(timeout({ first: API_REQUEST_TIMEOUT_MS }))
+    );
   }
 
   async post<T>(path: string, body: unknown, token?: string | null): Promise<T> {
     const url = `${API_BASE_URL}${path}`;
     const headers = this.buildHeaders(token, true);
-    return await firstValueFrom(this.http.post<T>(url, body, { headers }));
+    return await firstValueFrom(
+      this.http.post<T>(url, body, { headers }).pipe(timeout({ first: API_REQUEST_TIMEOUT_MS }))
+    );
   }
 
   async patch<T>(path: string, body: unknown, token?: string | null): Promise<T> {
     const url = `${API_BASE_URL}${path}`;
     const headers = this.buildHeaders(token, true);
-    return await firstValueFrom(this.http.patch<T>(url, body, { headers }));
+    return await firstValueFrom(
+      this.http.patch<T>(url, body, { headers }).pipe(timeout({ first: API_REQUEST_TIMEOUT_MS }))
+    );
   }
 }
 

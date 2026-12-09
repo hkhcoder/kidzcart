@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /** Decorative icons — reference layout similar to kidzon.co trust row (external CDN images). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-trust-strip',
   standalone: true,
   imports: [CommonModule],

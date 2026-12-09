@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — product VM provisioner
-# Installs: Node.js 20 LTS, PM2
+# Installs: Node.js 24 LTS, PM2
 # Does NOT install app dependencies or start the service — see docs/setup-guide.md Step 2
 # =============================================================================
 set -euo pipefail
@@ -11,10 +11,10 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
-# 1. Node.js 20 LTS
+# 1. Node.js 24 LTS
 # =============================================================================
-echo "==> [product] Installing Node.js 22 LTS"
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+echo "==> [product] Installing Node.js 24 LTS"
+curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
 apt-get install -y -qq nodejs
 
 node -v

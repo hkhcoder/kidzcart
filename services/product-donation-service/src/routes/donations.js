@@ -39,7 +39,13 @@ donationsRouter.post("/", async (req, res, next) => {
       console.warn("[donations] createNotification failed:", e.message);
     }
     if (isQueueMode()) {
-      await publishNotificationJob(notifPayload);
+      // Notification fan-out is best-effort. The in-app notification has already
+      // been persisted in MongoDB, so a broker outage must not block the donation.
+      try {
+        await publishNotificationJob(notifPayload);
+      } catch (e) {
+        console.warn("[donations] RabbitMQ notification publish skipped:", e.message);
+      }
     }
 
     // Always generate coupon in this request so the SPA gets coupon.code immediately (no worker required).

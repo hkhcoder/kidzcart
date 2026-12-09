@@ -3,8 +3,8 @@ package com.kidsmarket.ordercoupon.order;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.kidsmarket.ordercoupon.coupon.OrderCoupon;
 import com.kidsmarket.ordercoupon.coupon.OrderCouponRepository;
 import com.kidsmarket.ordercoupon.order.dto.CheckoutRequest;
@@ -93,7 +93,7 @@ public class OrderController {
   private String toJson(Object o) {
     try {
       return objectMapper.writeValueAsString(o);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to serialize items");
     }
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — achievement VM provisioner
-# Installs: .NET 8 SDK, Nginx
+# Installs: .NET 10 SDK, Nginx
 # Does NOT configure Nginx, publish, or start the application — see docs/setup-guide.md Step 3
 # =============================================================================
 set -euo pipefail
@@ -11,16 +11,13 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
-# 1. .NET 8 SDK
+# 1. .NET 10 SDK (LTS, supported to Nov 2028)
 # =============================================================================
-echo "==> [achievement] Installing .NET 8 SDK"
-wget -q https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb \
-    -O /tmp/packages-microsoft-prod.deb
-dpkg -i /tmp/packages-microsoft-prod.deb
-rm /tmp/packages-microsoft-prod.deb
-
-apt-get update -qq
-apt-get install -y -qq dotnet-sdk-8.0
+# Installed from Ubuntu's own archive (noble-updates / noble-security), which
+# Canonical keeps patched. Microsoft does not publish .NET packages for 24.04,
+# and mixing its repo with Ubuntu's causes package conflicts.
+echo "==> [achievement] Installing .NET 10 SDK"
+apt-get install -y -qq dotnet-sdk-10.0
 
 dotnet --version
 

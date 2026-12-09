@@ -57,7 +57,12 @@ app.get("/health/redis", async (_req, res) => {
   if (!redis.isEnabled()) {
     return res.json({ ok: false, redis: "disabled", hint: "Set REDIS_URL to enable caching" });
   }
-  const result = await redis.ping();
+  let result;
+  try {
+    result = await redis.ping();
+  } catch (e) {
+    result = { ok: false, status: "error", detail: e.message };
+  }
   if (result.ok) {
     return res.json({ ok: true, redis: result.status });
   }

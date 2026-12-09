@@ -17,11 +17,11 @@
 
 | VM          | Hostname    | IP             | What's pre-installed                      |
 |-------------|-------------|----------------|-------------------------------------------|
-| infra       | infra       | 192.168.56.14  | MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4   |
-| marketplace | marketplace | 192.168.56.11  | Java 21, Maven, Tomcat 10 (port 4001)     |
-| product     | product     | 192.168.56.12  | Node.js 22, PM2                           |
-| achievement | achievement | 192.168.56.13  | .NET 8 SDK, Nginx                         |
-| frontend    | frontend    | 192.168.56.10  | Node.js 22, Nginx                         |
+| infra       | infra       | 192.168.56.14  | MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4   |
+| marketplace | marketplace | 192.168.56.11  | Java 21, Maven 3.9, Tomcat 11 (port 4001) |
+| product     | product     | 192.168.56.12  | Node.js 24, PM2                           |
+| achievement | achievement | 192.168.56.13  | .NET 10 SDK, Nginx                         |
+| frontend    | frontend    | 192.168.56.10  | Node.js 24, Nginx                         |
 
 ```bash
 vagrant ssh <vm-name>   # e.g. vagrant ssh marketplace
@@ -36,7 +36,7 @@ Step 0 — infra VM        MySQL init script + MongoDB seed
 Step 1 — marketplace VM  Build WAR → Deploy to Tomcat
 Step 2 — product VM      Configure .env → Start PM2
 Step 3 — achievement VM  Publish .NET → Start Kestrel + Nginx
-Step 4 — frontend VM     npm install → ng build → Start Nginx
+Step 4 — frontend VM     npm ci → ng build → Start Nginx
 ```
 
 ---
@@ -54,13 +54,16 @@ vagrant ssh infra
 ### Clone the repository
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Run the MySQL schema + seed script
 
+Run as root — the script grants privileges, which `admin` is not allowed to do:
+
 ```bash
-mysql -u admin -p'Admin@1234' < /opt/kidzcart/db/kids_marketplace_mysql_init.sql
+sudo mysql < /opt/kidzcart/db/kids_marketplace_mysql_init.sql
 ```
 
 Verify:
@@ -99,7 +102,8 @@ vagrant ssh marketplace
 ### Clone the repository
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Build the WAR
@@ -113,7 +117,14 @@ This produces `target/marketplace-service-0.0.1-SNAPSHOT.war`.
 
 ### Deploy to Tomcat
 
+Remove Tomcat's default ROOT webapp first, then deploy the WAR as ROOT.
+`/opt/tomcat/webapps` is readable only by the `tomcat` user, so the delete must
+run inside `sudo sh -c` (a plain `sudo rm -rf .../ROOT*` silently does nothing,
+the default ROOT app stays, and every API call returns 404):
+
 ```bash
+sudo systemctl stop tomcat
+sudo sh -c 'rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war /opt/tomcat/work/Catalina'
 sudo cp target/marketplace-service-0.0.1-SNAPSHOT.war \
         /opt/tomcat/webapps/ROOT.war
 sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
@@ -145,7 +156,8 @@ vagrant ssh product
 ### Clone the repository
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Copy the environment config
@@ -206,7 +218,8 @@ vagrant ssh achievement
 ### Clone the repository
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Publish the application
@@ -260,6 +273,8 @@ sudo journalctl -u achievements -n 30
 
 ## Step 4 — frontend VM: Build and serve the Angular app (v22)
 
+> **Node.js requirement:** Angular 22.3.x requires Node.js 24.15.0 or later on the Node 24 line. Check `node -v` on the frontend VM before running `npm ci` or `ng build`.
+
 ```bash
 vagrant ssh frontend
 ```
@@ -267,7 +282,8 @@ vagrant ssh frontend
 ### Clone the repository
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
 ### Install dependencies
@@ -303,7 +319,7 @@ server {
         try_files $uri $uri/ /index.html =404;
     }
 
-    # /api/products  /api/donations  /api/notifications  /api/health → product VM
+    # /api/products  /api/donations  /api/notifications  /api/health* → product VM
     location ~ ^/api/(products|donations|notifications|health) {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass http://product:4002;

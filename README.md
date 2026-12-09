@@ -19,7 +19,7 @@ Browser
               │           ├── Redis   (infra VM :6379)
               │           └── RabbitMQ (infra VM :5672)
               └── /api/achievements
-                    └── achievement VM (.NET 8 :4006)
+                    └── achievement VM (.NET 10 :4006)
                           └── calls product VM for donation data
 ```
 
@@ -28,14 +28,14 @@ Browser
 | Service              | Technology              | Port | VM          |
 |----------------------|-------------------------|------|-------------|
 | frontend             | Angular 22 + Nginx      | 80   | frontend    |
-| marketplace-service  | Java 21 / Spring Boot 3 | 4001 | marketplace |
+| marketplace-service  | Java 21 / Spring Boot 4 | 4001 | marketplace |
 | product-service      | Node.js / Express       | 4002 | product     |
 | coupon-worker        | Node.js                 | —    | product     |
 | notification-worker  | Node.js                 | —    | product     |
-| achievements-service | .NET 8 / ASP.NET Core   | 4006 | achievement |
+| achievements-service | .NET 10 / ASP.NET Core  | 4006 | achievement |
 | MySQL 8.4            | MySQL                   | 3306 | infra       |
 | MongoDB 8.0          | MongoDB                 | 27017| infra       |
-| Redis 7              | Redis                   | 6379 | infra       |
+| Redis 8              | Redis                   | 6379 | infra       |
 | RabbitMQ 4           | RabbitMQ                | 5672 | infra       |
 
 ---
@@ -122,11 +122,11 @@ vagrant destroy -f
 kidzcart/
 ├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
 ├── provision/
-│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
-│   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
-│   ├── product.sh                      # Node.js 22, PM2
-│   ├── achievement.sh                  # .NET 8 SDK, Nginx
-│   └── frontend.sh                     # Node.js 22, Nginx
+│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4
+│   ├── marketplace.sh                  # Java 21, Maven 3.9, Tomcat 11
+│   ├── product.sh                      # Node.js 24, PM2
+│   ├── achievement.sh                  # .NET 10 SDK, Nginx
+│   └── frontend.sh                     # Node.js 24, Nginx
 ├── docs/
 │   └── setup-guide.md                  # Step-by-step application setup
 │
@@ -135,7 +135,7 @@ kidzcart/
 │
 ├── services/
 │   ├── marketplace-service/            # Spring Boot (auth, orders, coupons)
-│   ├── achievements-service/           # .NET 8 (achievements, PDF certificates)
+│   ├── achievements-service/           # .NET 10 (achievements, PDF certificates)
 │   └── product-donation-service/       # Node.js (products, donations, workers)
 │       └── ecosystem.config.js         # PM2 process definitions
 │
@@ -151,9 +151,9 @@ kidzcart/
 
 Two demo accounts are seeded in MySQL:
 
-| Name        | Email             | Password |
-|-------------|-------------------|----------|
-| Amina Kids  | amina@example.com | password |
-| Ben Helper  | ben@example.com   | password |
+| Name         | Email              | Password   |
+|-------------|-------------------|------------|
+| Peter Parker | spidy@avengers.com | admin@1234 |
+| Ben Helper   | ben@example.com    | password   |
 
 > ⚠️ Passwords are stored in plain text in the seed data — this is a learning project only.
