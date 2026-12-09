@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — infra VM provisioner
-# Installs: MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4 (Erlang 27)
+# Installs: MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4 (Erlang 29)
 # Configures each service to listen on 0.0.0.0 and start on boot.
 # =============================================================================
 set -euo pipefail
@@ -89,10 +89,23 @@ sed -i 's/bindIp:.*/bindIp: 0.0.0.0/' /etc/mongod.conf
 systemctl enable --now mongod
 
 # =============================================================================
-# 3. Redis 7
+# 3. Redis 8
 # =============================================================================
-echo "==> [infra] Installing Redis 7"
-apt-get install -y -qq redis-server
+# Ubuntu 24.04 ships Redis 7.0, which is past upstream end of life. Install from
+# the official Redis apt repo instead, pinned to the 8.x series.
+echo "==> [infra] Installing Redis 8"
+curl -fsSL https://packages.redis.io/gpg \
+    | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
+chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" \
+    | tee /etc/apt/sources.list.d/redis.list
+tee /etc/apt/preferences.d/redis <<EOF
+Package: redis redis-server redis-tools
+Pin: version 6:8.*
+Pin-Priority: 1001
+EOF
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq redis
 
 # Listen on all interfaces, disable protected-mode
 sed -i 's/^bind .*/bind 0.0.0.0/' /etc/redis/redis.conf

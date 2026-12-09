@@ -35,7 +35,7 @@ Browser
 | achievements-service | .NET 10 / ASP.NET Core  | 4006 | achievement |
 | MySQL 8.4            | MySQL                   | 3306 | infra       |
 | MongoDB 8.0          | MongoDB                 | 27017| infra       |
-| Redis 7              | Redis                   | 6379 | infra       |
+| Redis 8              | Redis                   | 6379 | infra       |
 | RabbitMQ 4           | RabbitMQ                | 5672 | infra       |
 
 ---
@@ -122,7 +122,7 @@ vagrant destroy -f
 kidzcart/
 ├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
 ├── provision/
-│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
+│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4
 │   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
 │   ├── product.sh                      # Node.js 22, PM2
 │   ├── achievement.sh                  # .NET 10 SDK, Nginx
