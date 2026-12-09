@@ -1,6 +1,6 @@
 import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -13,7 +13,7 @@ import { PromoStripComponent } from './components/promo-strip/promo-strip.compon
 @NgModule({
   declarations: [AppComponent, NavbarComponent, PromoStripComponent],
   imports: [BrowserModule, AppRoutingModule],
-  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideHttpClient(withFetch())],
+  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideHttpClient()],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
