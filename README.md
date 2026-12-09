@@ -4,114 +4,95 @@ A microservices-based e-commerce platform for kids' products with donations, ach
 
 ---
 
-## Architecture Overview
+## Architecture Overview (Docker Compose)
 
 ```
 Browser
-  └── http://frontend  (port 80)
-        └── Nginx (frontend VM)
+  └── http://localhost:4200
+        └── frontend container (Nginx serving the Angular build)
               ├── /api/auth, /api/users, /api/orders, /api/coupon
-              │     └── marketplace VM (Java Spring Boot :4001)
-              │           └── MySQL (infra VM :3306)
-              ├── /api/products, /api/donations, /api/notifications
-              │     └── product VM (Node.js :4002)
-              │           ├── MongoDB (infra VM :27017)
-              │           ├── Redis   (infra VM :6379)
-              │           └── RabbitMQ (infra VM :5672)
+              │     └── marketplace (Java Spring Boot :4001) ── mysql
+              ├── /api/products, /api/donations, /api/notifications, /api/health
+              │     └── product (Node.js :4002) ── mongo, redis, rabbitmq
               └── /api/achievements
-                    └── achievement VM (.NET 8 :4006)
-                          └── calls product VM for donation data
+                    └── achievement (.NET 10 :4006) ── calls product for donation data
+
+coupon-worker and notification-worker consume RabbitMQ queues.
 ```
 
-### Services
+### Containers
 
-| Service              | Technology              | Port | VM          |
-|----------------------|-------------------------|------|-------------|
-| frontend             | Angular 22 + Nginx      | 80   | frontend    |
-| marketplace-service  | Java 21 / Spring Boot 3 | 4001 | marketplace |
-| product-service      | Node.js / Express       | 4002 | product     |
-| coupon-worker        | Node.js                 | —    | product     |
-| notification-worker  | Node.js                 | —    | product     |
-| achievements-service | .NET 8 / ASP.NET Core   | 4006 | achievement |
-| MySQL 8.4            | MySQL                   | 3306 | infra       |
-| MongoDB 8.0          | MongoDB                 | 27017| infra       |
-| Redis 7              | Redis                   | 6379 | infra       |
-| RabbitMQ 4           | RabbitMQ                | 5672 | infra       |
+| Service              | Image / build                           | Port (host) |
+|----------------------|-----------------------------------------|-------------|
+| frontend             | Angular 22 build on `nginx:1.30-alpine` | 4200        |
+| marketplace          | Java 21 / Spring Boot 4 (embedded Tomcat 11) | 4001   |
+| product              | Node.js 24 / Express                    | 4002        |
+| coupon-worker        | same image as product                   | —           |
+| notification-worker  | same image as product                   | —           |
+| achievement          | .NET 10 / ASP.NET Core                  | 4006        |
+| mysql                | `mysql:8.4`                             | —           |
+| mongo                | `mongo:8.0`                             | —           |
+| redis                | `redis:8-alpine`                        | —           |
+| rabbitmq             | `rabbitmq:4-management-alpine`          | 15672 (UI)  |
 
----
-
-## VM Layout
-
-| VM          | Hostname    | IP            | RAM   |
-|-------------|-------------|---------------|-------|
-| infra       | infra       | 192.168.56.14 | 2 GB  |
-| marketplace | marketplace | 192.168.56.11 | 1 GB  |
-| product     | product     | 192.168.56.12 | 768 MB|
-| achievement | achievement | 192.168.56.13 | 512 MB|
-| frontend    | frontend    | 192.168.56.10 | 512 MB|
+All containers share the `kidzcart-net` network and reach each other by service
+name. Service addresses are passed in as environment variables in
+`docker-compose.yml`; nothing is hardcoded in the application code.
 
 ---
 
 ## Prerequisites
 
-- [Vagrant](https://developer.hashicorp.com/vagrant/downloads)
-- [VirtualBox](https://www.virtualbox.org/) (AMD64) or VMware Desktop (ARM64/Apple Silicon)
-- vagrant-hostmanager plugin:
-
-```bash
-vagrant plugin install vagrant-hostmanager
-```
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine with the Compose plugin
+- About 4 GB of free RAM for the full stack
 
 ---
 
 ## Quick Start
 
-### 1. Clone the repo
+### 1. Clone the docker branch
 
 ```bash
-git clone https://github.com/hkhcoder/kidzcart.git
+git clone -b docker https://github.com/hkhcoder/kidzcart.git
 cd kidzcart
 ```
 
-### 2. Start all VMs
+### 2. Create your `.env`
 
 ```bash
-vagrant up
+cp .env.example .env
 ```
 
-First run takes several minutes — each VM downloads Ubuntu 24.04 and installs its tools.
+Keep `MYSQL_USER=admin`: the MySQL init script grants that user access to both databases.
 
-### 3. Set up the applications
+### 3. Build and start everything
 
-Follow **[docs/setup-guide.md](docs/setup-guide.md)** to initialise the databases and deploy each service.
+```bash
+docker compose up -d --build
+```
+
+On first start MySQL and MongoDB load their seed data automatically
+(`db/kids_marketplace_mysql_init.sql` and `db/mongo-init.sh`). The application
+containers wait for their dependencies' health checks before starting.
 
 ### 4. Open the app
 
 ```
-http://frontend
-# or http://192.168.56.10
+http://localhost:4200
 ```
+
+RabbitMQ management UI: http://localhost:15672 (credentials from `.env`).
 
 ---
 
 ## Useful Commands
 
 ```bash
-# SSH into a VM
-vagrant ssh <vm-name>
-
-# Start / stop individual VMs
-vagrant up marketplace
-vagrant halt product
-
-# Re-run provisioning on a VM
-vagrant provision infra
-
-# Stop all VMs (keeps disk state)
-vagrant halt
-
-# Destroy everything and start fresh
-vagrant destroy -f
+docker compose ps                        # status and health of every container
+docker compose logs -f product           # follow one service's logs
+docker compose up -d --build marketplace # rebuild and restart one service
+docker compose down                      # stop and remove containers (data volumes kept)
+docker compose down -v                   # also delete the data volumes (re-seeds on next start)
 ```
 
 ---
@@ -120,24 +101,16 @@ vagrant destroy -f
 
 ```
 kidzcart/
-├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
-├── provision/
-│   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 7, RabbitMQ 4
-│   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
-│   ├── product.sh                      # Node.js 22, PM2
-│   ├── achievement.sh                  # .NET 8 SDK, Nginx
-│   └── frontend.sh                     # Node.js 22, Nginx
-├── docs/
-│   └── setup-guide.md                  # Step-by-step application setup
+├── docker-compose.yml                  # all 10 containers, network and volumes
+├── .env.example                        # credentials template (copy to .env)
 │
 ├── frontend/
-│   └── kids-marketplace-ui/            # Angular 22 source
+│   └── kids-marketplace-ui/            # Angular 22 source, Dockerfile, nginx.conf
 │
 ├── services/
-│   ├── marketplace-service/            # Spring Boot (auth, orders, coupons)
-│   ├── achievements-service/           # .NET 8 (achievements, PDF certificates)
-│   └── product-donation-service/       # Node.js (products, donations, workers)
-│       └── ecosystem.config.js         # PM2 process definitions
+│   ├── marketplace-service/            # Spring Boot (auth, orders, coupons) + Dockerfile
+│   ├── achievements-service/           # .NET 10 (achievements, PDF certificates) + Dockerfile
+│   └── product-donation-service/       # Node.js (products, donations, workers) + Dockerfile
 │
 └── db/
     ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data
@@ -151,9 +124,9 @@ kidzcart/
 
 Two demo accounts are seeded in MySQL:
 
-| Name        | Email             | Password |
-|-------------|-------------------|----------|
-| Amina Kids  | amina@example.com | password |
-| Ben Helper  | ben@example.com   | password |
+| Name         | Email              | Password   |
+|-------------|-------------------|------------|
+| Peter Parker | spidy@avengers.com | admin@1234 |
+| Ben Helper   | ben@example.com    | password   |
 
 > ⚠️ Passwords are stored in plain text in the seed data — this is a learning project only.

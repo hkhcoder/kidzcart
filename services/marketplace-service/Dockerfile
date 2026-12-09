@@ -14,8 +14,11 @@ WORKDIR /app
 
 RUN apk add --no-cache curl
 
-COPY --from=builder /app/target/marketplace-service-*.jar app.jar
+# The project builds a WAR (so it can also be deployed to an external Tomcat,
+# as on the Vagrant VMs). Spring Boot makes that WAR executable with its own
+# embedded Tomcat 11, so java -jar works here.
+COPY --from=builder /app/target/marketplace-service-*.war app.war
 
 EXPOSE 4001
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.war"]

@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS builder
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
 
 WORKDIR /src
 
@@ -11,7 +11,7 @@ RUN dotnet publish AchievementsService/AchievementsService.csproj \
     -o /app/publish \
     --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 WORKDIR /app
 
@@ -24,7 +24,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /app/publish .
 
-ENV ASPNETCORE_URLS=http://+:4006
+# appsettings.json sets "Urls" to 127.0.0.1:5006 for the VM setup (behind
+# Nginx). A plain URLS environment variable overrides it; ASPNETCORE_URLS
+# would not, because appsettings.json takes precedence over it.
+ENV URLS=http://+:4006
 
 EXPOSE 4006
 

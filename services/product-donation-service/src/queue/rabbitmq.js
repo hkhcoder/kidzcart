@@ -1,10 +1,20 @@
 const amqp = require("amqplib");
 
-const QUEUE_NAME = "coupon-queue";
-const NOTIFICATION_QUEUE_NAME = "notification-queue";
+const QUEUE_NAME = process.env.RABBITMQ_QUEUE_NAME || "km.donation.coupon";
+const NOTIFICATION_QUEUE_NAME = process.env.RABBITMQ_NOTIFICATION_QUEUE || "km.notifications";
 
 let connection = null;
 let channel = null;
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
 
 function isQueueMode() {
   return Boolean(process.env.RABBITMQ_URL && String(process.env.RABBITMQ_URL).trim());
@@ -14,10 +24,12 @@ async function getChannel() {
   if (!isQueueMode()) return null;
   if (channel) return channel;
   const url = process.env.RABBITMQ_URL.trim();
-  connection = await amqp.connect(url);
-  channel = await connection.createChannel();
-  await channel.assertQueue(QUEUE_NAME, { durable: true });
-  await channel.assertQueue(NOTIFICATION_QUEUE_NAME, { durable: true });
+  // Bound TCP connection establishment so health checks and API requests cannot
+  // remain pending when the broker VM is down or unreachable.
+  connection = await withTimeout(amqp.connect(url, { timeout: 3000, heartbeat: 5 }), 4000, "RabbitMQ connection");
+  channel = await withTimeout(connection.createChannel(), 3000, "RabbitMQ channel creation");
+  await withTimeout(channel.assertQueue(QUEUE_NAME, { durable: true }), 3000, "RabbitMQ queue assertion");
+  await withTimeout(channel.assertQueue(NOTIFICATION_QUEUE_NAME, { durable: true }), 3000, "RabbitMQ queue assertion");
 
   const reset = () => {
     channel = null;

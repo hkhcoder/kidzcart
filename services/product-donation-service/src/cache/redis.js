@@ -9,7 +9,7 @@ const PREFIX = "km:products";
  * Call before accepting traffic. If REDIS_URL is unset, caching stays disabled (no error).
  */
 async function initRedis() {
-  const url = "redis://redis:6379";
+  const url = process.env.REDIS_URL;
   if (!url) {
     // eslint-disable-next-line no-console
     console.log("[redis] REDIS_URL not set — response caching disabled");
@@ -18,10 +18,14 @@ async function initRedis() {
 
   const r = new Redis(url, {
     lazyConnect: true,
-    maxRetriesPerRequest: 2,
+    // A cache outage must never hold product API requests open indefinitely.
+    connectTimeout: 3000,
+    commandTimeout: 1500,
+    maxRetriesPerRequest: 1,
+    enableOfflineQueue: false,
     retryStrategy(times) {
       if (times > 3) return null;
-      return Math.min(times * 200, 2000);
+      return Math.min(times * 200, 1000);
     },
   });
 

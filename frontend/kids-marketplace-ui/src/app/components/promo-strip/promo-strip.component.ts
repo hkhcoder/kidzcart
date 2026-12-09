@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 export interface PromoPart {
   text: string;
@@ -6,6 +6,8 @@ export interface PromoPart {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
   selector: 'app-promo-strip',
   templateUrl: './promo-strip.component.html',
   styleUrls: ['./promo-strip.component.scss'],

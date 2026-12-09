@@ -36,7 +36,7 @@ services:
       start_period: 120s
 
   redis:
-    image: redis:7.4-alpine
+    image: redis:8-alpine
     container_name: kidzcart-redis
     command: redis-server --save 60 1 --loglevel warning
     volumes:
@@ -86,7 +86,8 @@ services:
     container_name: kidzcart-achievement
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_URLS: http://+:4006
+      URLS: http://+:4006
+      DonationsApi__BaseUrl: http://product:4002
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "4006:4006"
@@ -103,8 +104,15 @@ services:
     image: kidzcart/product:local
     container_name: kidzcart-product
     command: ["node", "src/server.js"]
-    environment:
+    environment: &product-env
+      PRODUCT_SERVICE_PORT: "4002"
+      MONGO_URI: mongodb://mongo:27017/kids_marketplace
+      REDIS_URL: redis://redis:6379
+      MARKETPLACE_SERVICE_URL: http://marketplace:4001
+      ACHIEVEMENTS_SERVICE_URL: http://achievement:4006
       RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_QUEUE_NAME: km.donation.coupon
+      RABBITMQ_NOTIFICATION_QUEUE: km.notifications
     ports:
       - "4002:4002"
     networks:
@@ -125,8 +133,7 @@ services:
     image: kidzcart/product:local
     container_name: kidzcart-coupon-worker
     command: ["node", "src/workers/couponWorker.js"]
-    environment:
-      RABBITMQ_URL: ${RABBITMQ_URL}
+    environment: *product-env
     networks:
       - kidzcart-net
     depends_on:
@@ -139,8 +146,7 @@ services:
     image: kidzcart/product:local
     container_name: kidzcart-notification-worker
     command: ["node", "src/workers/notificationWorker.js"]
-    environment:
-      RABBITMQ_URL: ${RABBITMQ_URL}
+    environment: *product-env
     networks:
       - kidzcart-net
     depends_on:
