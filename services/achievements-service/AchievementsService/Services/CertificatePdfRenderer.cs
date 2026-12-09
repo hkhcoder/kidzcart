@@ -28,7 +28,7 @@ public sealed class CertificatePdfRenderer
                 page.Size(PageSizes.A4);
                 page.Margin(36);
                 page.PageColor(Color.FromHex("#f0f4ff"));
-                page.DefaultTextStyle(x => x.FontSize(11).FontFamily(Fonts.TimesNewRoman));
+                page.DefaultTextStyle(x => x.FontSize(11).FontFamily("Times New Roman"));
 
                 page.Content().Column(main =>
                 {
