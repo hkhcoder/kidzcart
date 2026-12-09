@@ -18,7 +18,7 @@
 | VM          | Hostname    | IP             | What's pre-installed                      |
 |-------------|-------------|----------------|-------------------------------------------|
 | infra       | infra       | 192.168.56.14  | MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4   |
-| marketplace | marketplace | 192.168.56.11  | Java 21, Maven, Tomcat 10 (port 4001)     |
+| marketplace | marketplace | 192.168.56.11  | Java 21, Maven 3.9, Tomcat 11 (port 4001) |
 | product     | product     | 192.168.56.12  | Node.js 24, PM2                           |
 | achievement | achievement | 192.168.56.13  | .NET 10 SDK, Nginx                         |
 | frontend    | frontend    | 192.168.56.10  | Node.js 24, Nginx                         |

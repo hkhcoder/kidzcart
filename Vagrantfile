@@ -65,7 +65,7 @@ Vagrant.configure("2") do |config|
 
   # ── marketplace VM ─────────────────────────────────────────────────────────
 
-  # Java 21, Maven, Tomcat 10 (port 4001)
+  # Java 21, Maven 3.9, Tomcat 11 (port 4001)
   config.vm.define "marketplace" do |m|
     m.vm.hostname = "marketplace"
     m.vm.network "private_network", ip: "192.168.56.11"

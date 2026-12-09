@@ -28,7 +28,7 @@ Browser
 | Service              | Technology              | Port | VM          |
 |----------------------|-------------------------|------|-------------|
 | frontend             | Angular 22 + Nginx      | 80   | frontend    |
-| marketplace-service  | Java 21 / Spring Boot 3 | 4001 | marketplace |
+| marketplace-service  | Java 21 / Spring Boot 4 | 4001 | marketplace |
 | product-service      | Node.js / Express       | 4002 | product     |
 | coupon-worker        | Node.js                 | —    | product     |
 | notification-worker  | Node.js                 | —    | product     |
@@ -123,7 +123,7 @@ kidzcart/
 ├── Vagrantfile                         # 5-VM topology (infra, marketplace, product, achievement, frontend)
 ├── provision/
 │   ├── infra.sh                        # MySQL 8.4, MongoDB 8.0, Redis 8, RabbitMQ 4
-│   ├── marketplace.sh                  # Java 21, Maven, Tomcat 10
+│   ├── marketplace.sh                  # Java 21, Maven 3.9, Tomcat 11
 │   ├── product.sh                      # Node.js 24, PM2
 │   ├── achievement.sh                  # .NET 10 SDK, Nginx
 │   └── frontend.sh                     # Node.js 24, Nginx

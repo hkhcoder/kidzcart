@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
 # KidzCart — marketplace VM provisioner
-# Installs: Java 21, Maven 3, Tomcat 10.1
+# Installs: Java 21, Maven 3.9, Tomcat 11
 # Configures: Tomcat on port 4001, systemd service
 # Does NOT build or deploy the application — see docs/setup-guide.md Step 1
 # =============================================================================
 set -euo pipefail
 
-TOMCAT_VERSION="10.1.55"
+TOMCAT_VERSION="11.0.30"
+MAVEN_VERSION="3.9.16"
 TOMCAT_USER="tomcat"
 TOMCAT_HOME="/opt/tomcat"
 TOMCAT_PORT="4001"
@@ -24,14 +25,26 @@ apt-get install -y -qq openjdk-21-jdk
 java -version
 
 # =============================================================================
-# 2. Maven 3
+# 2. Maven 3.9
 # =============================================================================
-echo "==> [marketplace] Installing Maven"
-apt-get install -y -qq maven
+# Ubuntu 24.04 ships Maven 3.8, which Apache has marked end of life. Install the
+# official binary instead.
+echo "==> [marketplace] Installing Maven ${MAVEN_VERSION}"
+(
+    cd /tmp
+    curl -fsSL \
+        "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz" \
+        -o "apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+    rm -rf "/opt/apache-maven-${MAVEN_VERSION}"
+    tar -xzf "apache-maven-${MAVEN_VERSION}-bin.tar.gz" -C /opt
+    rm "apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+)
+ln -sfn "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven
+ln -sfn /opt/maven/bin/mvn /usr/local/bin/mvn
 mvn -version
 
 # =============================================================================
-# 3. Tomcat 10.1
+# 3. Tomcat 11 (Spring Boot 4 targets Jakarta EE 11 / Servlet 6.1)
 # =============================================================================
 echo "==> [marketplace] Installing Tomcat ${TOMCAT_VERSION}"
 
@@ -42,7 +55,7 @@ useradd -m -U -d "${TOMCAT_HOME}" -s /bin/false "${TOMCAT_USER}" || true
 (
     cd /tmp
     curl -fsSL \
-        "https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz" \
+        "https://archive.apache.org/dist/tomcat/tomcat-11/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz" \
         -o "apache-tomcat-${TOMCAT_VERSION}.tar.gz"
 
     mkdir -p "${TOMCAT_HOME}"
@@ -66,7 +79,7 @@ JAVA_HOME_PATH=$(readlink -f /usr/bin/java | sed 's|/bin/java||')
 
 tee /etc/systemd/system/tomcat.service <<EOF
 [Unit]
-Description=Apache Tomcat 10 — KidzCart marketplace-service
+Description=Apache Tomcat 11 — KidzCart marketplace-service
 After=network.target
 
 [Service]
