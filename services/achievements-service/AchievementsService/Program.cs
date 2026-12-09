@@ -5,6 +5,10 @@ using Microsoft.IdentityModel.Tokens;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
+// Since QuestPDF 2026.9 a character missing from the fonts (e.g. a recipient name in
+// a script the bundled Lato font lacks) fails the whole PDF. Render it as a blank
+// instead, as before 2026.9, so certificates never 500 because of user input.
+QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
 
 var builder = WebApplication.CreateBuilder(args);
 
