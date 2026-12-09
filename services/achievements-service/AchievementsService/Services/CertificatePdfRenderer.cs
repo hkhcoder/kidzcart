@@ -11,6 +11,12 @@ namespace AchievementsService.Services;
 public sealed class CertificatePdfRenderer
 {
     private static readonly Color Gold = Color.FromHex("#c9a227");
+
+    // Four-point star drawn as a shape so it renders without depending on fonts
+    // (the bundled Lato font has no star glyph, and the server has no system fonts).
+    private const string StarSvg =
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>" +
+        "<path d='M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z' fill='#c9a227'/></svg>";
     private static readonly Color Cream = Color.FromHex("#fffefb");
     private static readonly Color Slate900 = Color.FromHex("#0f172a");
     private static readonly Color Slate700 = Color.FromHex("#334155");
@@ -53,7 +59,7 @@ public sealed class CertificatePdfRenderer
                                 .FontColor(Slate500)
                                 .LetterSpacing(0.06f);
 
-                            inner.Item().AlignCenter().Text("✦").FontSize(26).FontColor(Gold);
+                            inner.Item().AlignCenter().Width(26).Height(26).Svg(StarSvg);
 
                             inner
                                 .Item()
