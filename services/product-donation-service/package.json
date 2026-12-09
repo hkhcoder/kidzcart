@@ -7,7 +7,9 @@
     "start": "concurrently -n server,coupon,notify -c blue,green,magenta \"node src/server.js\" \"node src/workers/couponWorker.js\" \"node src/workers/notificationWorker.js\"",
     "start:server": "node src/server.js",
     "worker:coupon": "node src/workers/couponWorker.js",
-    "worker:notification": "node src/workers/notificationWorker.js"
+    "worker:notification": "node src/workers/notificationWorker.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/junit.xml \"test/**/*.test.js\""
   },
   "keywords": [],
   "author": "",
