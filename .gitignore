@@ -67,8 +67,8 @@ libpeerconnection.log
 *.sublime-workspace
 .history/
 
-# VS Code (optional: uncomment to ignore all; comment out if you want to share settings)
-# .vscode/
+# VS Code
+.vscode/
 
 # OS
 .DS_Store
