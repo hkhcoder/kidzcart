@@ -85,7 +85,7 @@ Vagrant.configure("2") do |config|
 
   # ── achievement VM ─────────────────────────────────────────────────────────
 
-  # .NET 8 SDK, Nginx (reverse proxy for Kestrel on port 4006)
+  # .NET 10 SDK, Nginx (reverse proxy for Kestrel on port 4006)
   config.vm.define "achievement" do |m|
     m.vm.hostname = "achievement"
     m.vm.network "private_network", ip: "192.168.56.13"
