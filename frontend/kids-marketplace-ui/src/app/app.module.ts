@@ -1,4 +1,4 @@
-import { NgModule, provideZoneChangeDetection } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 
@@ -13,7 +13,7 @@ import { PromoStripComponent } from './components/promo-strip/promo-strip.compon
 @NgModule({
   declarations: [AppComponent, NavbarComponent, PromoStripComponent],
   imports: [BrowserModule, AppRoutingModule],
-  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideHttpClient(withXhr())],
+  providers: [provideHttpClient(withXhr())],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
