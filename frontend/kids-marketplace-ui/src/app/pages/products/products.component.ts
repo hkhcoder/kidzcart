@@ -5,7 +5,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/product';
+import { isOutOfStock, Product } from '../../models/product';
 
 /** Delay after last keystroke before updating URL and fetching (ms). */
 const SEARCH_DEBOUNCE_MS = 350;
@@ -24,6 +24,35 @@ const SORT_PARAM_VALUES: readonly ProductSortOption[] = [
   'name-asc',
   'name-desc',
 ];
+
+/** Age and price filter bands; the key is what goes into the URL (?age=3-5&price=500-999). */
+export interface FilterBand {
+  key: string;
+  label: string;
+  min?: number;
+  max?: number;
+}
+
+export const AGE_BANDS: readonly FilterBand[] = [
+  { key: '', label: 'All ages' },
+  { key: '0-2', label: '0–2 years', min: 0, max: 2 },
+  { key: '3-5', label: '3–5 years', min: 3, max: 5 },
+  { key: '6-8', label: '6–8 years', min: 6, max: 8 },
+  { key: '9-12', label: '9–12 years', min: 9, max: 12 },
+];
+
+export const PRICE_BANDS: readonly FilterBand[] = [
+  { key: '', label: 'Any price' },
+  { key: '0-499', label: 'Under ₹500', min: 0, max: 499 },
+  { key: '500-999', label: '₹500 – ₹999', min: 500, max: 999 },
+  { key: '1000-2499', label: '₹1,000 – ₹2,499', min: 1000, max: 2499 },
+  { key: '2500-', label: '₹2,500 and above', min: 2500 },
+];
+
+function parseBand(raw: unknown, bands: readonly FilterBand[]): FilterBand {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  return bands.find((b) => b.key === s) ?? bands[0];
+}
 
 function parseSortParam(raw: unknown): ProductSortOption {
   const s = typeof raw === 'string' ? raw.trim() : '';
@@ -45,13 +74,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
   productsList: Product[] = [];
   /** Client-side ordering; also synced to `?sort=` in the URL. */
   sortBy: ProductSortOption = 'default';
+  readonly ageBands = AGE_BANDS;
+  readonly priceBands = PRICE_BANDS;
+  ageBand: FilterBand = AGE_BANDS[0];
+  priceBand: FilterBand = PRICE_BANDS[0];
   loading = false;
   error: string | null = null;
 
   private readonly searchInput$ = new Subject<string>();
   private searchDebounceSub?: Subscription;
   private routeSub?: Subscription;
-  /** `category|q` — refetch products only when these change, not when only `sort` changes. */
+  /** `category|q|age|price` — refetch only when these change, not when only `sort` changes. */
   private lastProductFetchKey = '';
 
   constructor(
@@ -71,12 +104,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
       const qp = params['q'];
       const q = typeof qp === 'string' ? qp : '';
       this.sortBy = parseSortParam(params['sort']);
+      this.ageBand = parseBand(params['age'], AGE_BANDS);
+      this.priceBand = parseBand(params['price'], PRICE_BANDS);
 
       this.category = category;
       this.q = q;
       this.syncTabFromQuery();
 
-      const fetchKey = `${category}|${q}`;
+      const fetchKey = `${category}|${q}|${this.ageBand.key}|${this.priceBand.key}`;
       if (fetchKey !== this.lastProductFetchKey) {
         this.lastProductFetchKey = fetchKey;
         void this.load();
@@ -150,6 +185,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
         category: cat,
         q: null,
         sort: this.sortBy === 'default' ? null : this.sortBy,
+        // Keep the age and price filters: they describe the child, not the category.
+        age: this.ageBand.key || null,
+        price: this.priceBand.key || null,
       },
     });
   }
@@ -172,6 +210,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
         q: q || null,
         sort: this.sortBy === 'default' ? null : this.sortBy,
       },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  /** Age or price band clicked: update the URL; the queryParams subscription refetches. */
+  setAgeBand(band: FilterBand): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { age: band.key || null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  setPriceBand(band: FilterBand): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { price: band.key || null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  get hasFilters(): boolean {
+    return !!(this.ageBand.key || this.priceBand.key || this.q.trim());
+  }
+
+  clearFilters(): void {
+    this.q = '';
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { age: null, price: null, q: null },
       queryParamsHandling: 'merge',
     });
   }
@@ -213,11 +281,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
     try {
-      if (this.q.trim()) {
-        this.productsList = await this.productApi.searchProducts(this.category, this.q.trim());
-      } else {
-        this.productsList = await this.productApi.searchProducts(this.category);
-      }
+      this.productsList = await this.productApi.searchProducts(this.category, this.q.trim() || undefined, {
+        ageMin: this.ageBand.min,
+        ageMax: this.ageBand.max,
+        minPrice: this.priceBand.min,
+        maxPrice: this.priceBand.max,
+      });
     } catch (e: any) {
       this.error = e?.message ?? 'Failed to load products';
     } finally {
@@ -226,6 +295,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   onAddToCart(product: Product): void {
+    if (isOutOfStock(product)) return;
     this.cart.addProduct(product, 1);
     this.router.navigate(['/cart']);
   }

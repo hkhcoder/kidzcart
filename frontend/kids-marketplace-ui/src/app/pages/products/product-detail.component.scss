@@ -249,3 +249,46 @@
     width: 100%;
   }
 }
+
+.meta-row {
+  display: flex;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #b7791f;
+}
+
+.stock-in {
+  color: #027a48;
+}
+
+.stock-out {
+  color: #b42318;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.tag-chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tag-chip:hover {
+  background: #dbe4ee;
+}
+
+.btn-add:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

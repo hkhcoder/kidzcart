@@ -6,6 +6,8 @@
   <!-- Media block -->
   <div class="product-card__media">
     <span class="product-card__badge">{{ categoryLabel() }}</span>
+    <span class="product-card__age" *ngIf="ageText">{{ ageText }}</span>
+    <span class="product-card__stock" *ngIf="outOfStock">Out of stock</span>
     <div class="product-card__image-frame">
       <img
         [src]="getProductImage()"
@@ -20,6 +22,9 @@
   <!-- Content block -->
   <div class="product-card__body">
     <h3 class="product-card__title">{{ product.name }}</h3>
+    <p class="product-card__rating" *ngIf="product.rating != null" [attr.aria-label]="'Rated ' + product.rating + ' out of 5'">
+      ★ {{ product.rating | number: '1.1-1' }}
+    </p>
     <p class="product-card__desc" *ngIf="product.description">
       {{ product.description }}
     </p>
@@ -36,10 +41,11 @@
         type="button"
         class="product-card__btn product-card__btn--primary"
         (click)="onAddToCart()"
-        [title]="'Add ' + product.name + ' to cart'"
+        [disabled]="outOfStock"
+        [title]="outOfStock ? product.name + ' is out of stock' : 'Add ' + product.name + ' to cart'"
       >
         <span class="product-card__btn-icon" aria-hidden="true">🛒</span>
-        Add to cart
+        {{ outOfStock ? 'Sold out' : 'Add to cart' }}
       </button>
       <button
         type="button"

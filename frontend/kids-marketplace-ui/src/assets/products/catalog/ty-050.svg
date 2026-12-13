@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 448" role="img" aria-label="Kids Xylophone and Drum Band">
+  <rect width="400" height="448" fill="#e6efff"/>
+  <circle cx="200" cy="180" r="112" fill="#6c8cff" opacity="0.18"/>
+  <circle cx="70" cy="60" r="10" fill="#6c8cff" opacity="0.35"/><circle cx="338" cy="92" r="6" fill="#6c8cff" opacity="0.35"/>
+  <g>
+    <path d="M166 230 V126 l90 -18 v104" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M166 126 l90 -18 v26 l-90 18 z" fill="#1f2a44"/>
+    <ellipse cx="146" cy="232" rx="24" ry="18" fill="#6c8cff" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="236" cy="214" rx="24" ry="18" fill="#6c8cff" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="200" y="300" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#1f2a44" opacity="0.55">MUSIC</text>
+  <text text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="800" fill="#1f2a44"><tspan x="200" y="349">Kids Xylophone and</tspan><tspan x="200" y="379">Drum Band</tspan></text>
+</svg>

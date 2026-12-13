@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 448" role="img" aria-label="Grumpy Cloud Learns to Rain">
+  <rect width="400" height="448" fill="#fff3dc"/>
+  <circle cx="200" cy="180" r="112" fill="#f25f9a" opacity="0.18"/>
+  <circle cx="70" cy="60" r="10" fill="#f25f9a" opacity="0.35"/><circle cx="338" cy="92" r="6" fill="#f25f9a" opacity="0.35"/>
+  <g>
+    <path d="M200 132 Q160 112 114 122 V242 Q160 232 200 252 Z" fill="#ffffff" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M200 132 Q240 112 286 122 V242 Q240 232 200 252 Z" fill="#ffffff" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M124 222 Q146 186 168 206 Q180 196 192 214 V238 Q160 226 124 232 Z" fill="#f25f9a"/>
+    <circle cx="246" cy="170" r="18" fill="#f25f9a"/>
+  </g>
+  <text x="200" y="300" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#1f2a44" opacity="0.55">PICTURE BOOKS</text>
+  <text text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="800" fill="#1f2a44"><tspan x="200" y="349">Grumpy Cloud</tspan><tspan x="200" y="379">Learns to Rain</tspan></text>
+</svg>

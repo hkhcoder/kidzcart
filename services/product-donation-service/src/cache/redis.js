@@ -52,15 +52,43 @@ function isEnabled() {
   return client != null;
 }
 
+/** Filters that change the result of GET /products, in a fixed order for stable keys. */
+const KEY_FILTERS = [
+  "subcategory",
+  "age",
+  "ageMin",
+  "ageMax",
+  "minPrice",
+  "maxPrice",
+  "tags",
+  "inStock",
+  "sort",
+  "page",
+  "limit",
+];
+
 /**
+ * Cache key for one product list. Every filter is part of the key, so two
+ * different queries never share a cached answer:
+ *   km:products:list:books:q:owl
+ *   km:products:list:toys:q:|age=5|maxPrice=1000|sort=rating
+ * The category stays right after "list:" so invalidateListsForCategory() can
+ * clear all lists of one category with a single pattern.
+ *
  * @param {string} category
  * @param {string} [q]
+ * @param {object} [filters] parsed filters from routes/productQuery.js
  */
-function listKey(category, q) {
+function listKey(category, q, filters = {}) {
   const cat = String(category || "all").toLowerCase();
-  const qTrim = q != null ? String(q).trim() : "";
-  const qPart = qTrim ? `q:${qTrim}` : "q:";
-  return `${PREFIX}:list:${cat}:${qPart}`;
+  const qTrim = q != null ? String(q).trim().toLowerCase() : "";
+  let key = `${PREFIX}:list:${cat}:q:${qTrim}`;
+  for (const name of KEY_FILTERS) {
+    const v = filters[name];
+    if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) continue;
+    key += `|${name}=${Array.isArray(v) ? v.join(",") : v}`;
+  }
+  return key;
 }
 
 function idKey(id) {
@@ -109,10 +137,15 @@ async function invalidateListsForCategory(category) {
   const cat = String(category).toLowerCase();
   const pattern = `${PREFIX}:list:${cat}:*`;
   try {
-    const keys = await client.keys(pattern);
-    if (keys.length) {
-      await client.del(...keys);
-    }
+    // SCAN walks the keyspace in small batches; KEYS would block Redis on a large cache.
+    let cursor = "0";
+    do {
+      const [next, keys] = await client.scan(cursor, "MATCH", pattern, "COUNT", 200);
+      cursor = next;
+      if (keys.length) {
+        await client.del(...keys);
+      }
+    } while (cursor !== "0");
   } catch (e) {
     // eslint-disable-next-line no-console
     console.warn("[redis] invalidate lists", pattern, e.message);

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 448" role="img" aria-label="Sand and Water Play Table">
+  <rect width="400" height="448" fill="#e6efff"/>
+  <circle cx="200" cy="180" r="112" fill="#7bd389" opacity="0.18"/>
+  <circle cx="70" cy="60" r="10" fill="#7bd389" opacity="0.35"/><circle cx="338" cy="92" r="6" fill="#7bd389" opacity="0.35"/>
+  <g>
+    <circle cx="200" cy="180" r="74" fill="#7bd389" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M130 156 Q200 196 270 156 M136 214 Q200 172 264 214" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M200 106 V254" stroke="#1f2a44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="200" y="300" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#1f2a44" opacity="0.55">OUTDOOR</text>
+  <text text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="800" fill="#1f2a44"><tspan x="200" y="349">Sand and Water</tspan><tspan x="200" y="379">Play Table</tspan></text>
+</svg>

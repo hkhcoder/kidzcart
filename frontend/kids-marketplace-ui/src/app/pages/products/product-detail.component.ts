@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 
 import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
-import { Product } from '../../models/product';
+import { ageLabel, isOutOfStock, Product } from '../../models/product';
 import { resolveProductImage } from '../../utils/product-image';
 
 @Component({
@@ -54,7 +54,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   add(): void {
-    if (!this.product) return;
+    if (!this.product || isOutOfStock(this.product)) return;
     const safeQty = Math.max(1, Math.floor(Number(this.qty) || 1));
     this.cart.addProduct(this.product, safeQty);
     this.router.navigate(['/cart']);
@@ -72,6 +72,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     if (c === 'toys') return 'Ready for giggles, games, and make-believe!';
     if (c === 'clothes') return 'Cozy, cute, and ready for your next adventure.';
     return 'A page-turner for curious kids and bedtime heroes.';
+  }
+
+  ageText(p: Product): string {
+    return ageLabel(p);
+  }
+
+  outOfStock(p: Product): boolean {
+    return isOutOfStock(p);
   }
 
   productImage(p: Product): string {
