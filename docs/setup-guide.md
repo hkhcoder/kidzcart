@@ -499,6 +499,21 @@ vagrant ssh product -c "sudo -i pm2 resurrect"
 
 ## Troubleshooting
 
+### `vagrant up` times out at "Waiting for machine to boot" (Windows)
+
+Check the VM's log, e.g. `%USERPROFILE%\VirtualBox VMs\kidzcart-infra\Logs\VBox.log`:
+
+```
+HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+NEM: NEMR3Init: Snail execution mode is active!
+```
+
+Windows is using the CPU's virtualization itself, so VirtualBox runs in a slow mode.
+The usual cause is **Memory integrity** (Windows Security → Device security →
+Core isolation), which Windows updates can switch on. Turn it off and restart.
+With WSL2 / Docker Desktop installed, VirtualBox still runs in the slower mode
+after that, but the VMs boot and work.
+
 ### Tomcat starts but Spring fails (datasource error)
 
 Check `application.properties` has the correct infra hostname and credentials:

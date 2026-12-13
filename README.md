@@ -176,7 +176,7 @@ RabbitMQ: those are replaced with test doubles.
 | marketplace-service | JUnit 5, Mockito, MockMvc | `mvn test` | 25 |
 | product-donation-service | Node.js test runner | `npm ci && npm test` | 37 |
 | achievements-service | xUnit v3, ASP.NET Core test host | `dotnet test --project AchievementsService.Tests` | 15 |
-| assistant-service | pytest, FastAPI TestClient | `pip install -r requirements-dev.txt && pytest` | 29 |
+| assistant-service | pytest, FastAPI TestClient | `pip install -r requirements-dev.txt && pytest` | 30 |
 | frontend (kids-marketplace-ui) | Vitest + jsdom via `ng test` | `npm ci && npx ng test --watch=false` | 34 |
 
 Reports for CI servers:
