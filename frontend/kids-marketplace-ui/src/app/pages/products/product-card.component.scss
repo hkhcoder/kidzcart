@@ -63,6 +63,34 @@
   box-shadow: none;
 }
 
+.product-card__age,
+.product-card__stock {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 2;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--card-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.product-card__stock {
+  top: 2.9rem;
+  background: #b42318;
+  color: #fff;
+}
+
+.product-card__rating {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #b7791f;
+}
+
 .product-card__image-frame {
   position: relative;
   width: 100%;
@@ -211,6 +239,12 @@
 
   &:active {
     transform: translateY(0);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
   }
 }
 

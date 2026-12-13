@@ -1,0 +1,113 @@
+<div class="gift-page">
+  <section class="module hero-module">
+    <p class="hero-kicker">KidzCart · Gift Helper 🎁</p>
+    <h1 class="hero-title">Find the right gift</h1>
+    <p class="hero-sub">
+      Tell us the child's age, your budget and what they love. Our AI helper picks three gifts from the shop
+      and explains why.
+    </p>
+  </section>
+
+  <form class="module form-module" (ngSubmit)="ask()" #giftForm="ngForm">
+    <div class="field-row">
+      <div class="field">
+        <label for="gift-age">Child's age</label>
+        <select id="gift-age" name="age" [(ngModel)]="form.age">
+          <option *ngFor="let a of ages" [ngValue]="a">{{ a === 0 ? 'Under 1' : a + (a === 1 ? ' year' : ' years') }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="gift-category">Looking for</label>
+        <select id="gift-category" name="category" [(ngModel)]="form.category">
+          <option *ngFor="let c of categories" [ngValue]="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="gift-budget">Budget per gift (₹)</label>
+      <input
+        id="gift-budget"
+        name="budget"
+        type="number"
+        min="99"
+        max="10000"
+        step="1"
+        [(ngModel)]="form.budget"
+        [class.invalid]="!budgetValid"
+      />
+      <div class="chips">
+        <button
+          type="button"
+          class="chip"
+          *ngFor="let b of budgetChips"
+          [class.active]="form.budget === b"
+          (click)="setBudget(b)"
+        >
+          ₹{{ b | number }}
+        </button>
+      </div>
+      <p class="field-error" *ngIf="!budgetValid">Enter a budget between ₹99 and ₹10,000.</p>
+    </div>
+
+    <div class="field">
+      <label for="gift-interests">What do they love? <span class="optional">(optional)</span></label>
+      <input
+        id="gift-interests"
+        name="interests"
+        type="text"
+        maxlength="200"
+        placeholder="e.g. dinosaurs, drawing and football"
+        [(ngModel)]="form.interests"
+      />
+      <div class="chips">
+        <button type="button" class="chip chip--ghost" *ngFor="let ex of examples" (click)="useExample(ex)">
+          {{ ex }}
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-ask" [disabled]="loading || !budgetValid">
+      {{ loading ? 'Thinking…' : 'Suggest gifts ✨' }}
+    </button>
+  </form>
+
+  <div *ngIf="loading" class="module status-module" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    Finding gift ideas… {{ elapsed }} s
+    <p class="status-hint">The AI model runs on a small server, so this can take up to a minute.</p>
+  </div>
+
+  <div *ngIf="error" class="module error-module" role="alert">{{ error }}</div>
+
+  <section *ngIf="result" class="module results-module" aria-live="polite">
+    <h2 class="results-title">Gift ideas</h2>
+    <p class="results-summary">{{ result.summary }}</p>
+    <p class="results-note" *ngIf="result.source === 'fallback'">
+      The AI helper was busy, so these picks were chosen by simple rules (age, budget and interests).
+    </p>
+
+    <ol class="pick-list" *ngIf="result.picks.length">
+      <li class="pick" *ngFor="let pick of result.picks">
+        <img class="pick-img" [src]="imageFor(pick.product)" [alt]="pick.product.name" />
+        <div class="pick-body">
+          <h3 class="pick-name">
+            <a [routerLink]="['/products', pick.product.id]">{{ pick.product.name }}</a>
+          </h3>
+          <p class="pick-meta">
+            ₹{{ pick.product.price | number }}
+            <span *ngIf="ageFor(pick.product)"> · {{ ageFor(pick.product) }}</span>
+            <span *ngIf="pick.product.rating != null"> · ★ {{ pick.product.rating | number: '1.1-1' }}</span>
+          </p>
+          <p class="pick-reason">{{ pick.reason }}</p>
+        </div>
+        <button type="button" class="btn-add" (click)="addToCart(pick.product)">Add to cart</button>
+      </li>
+    </ol>
+
+    <p class="results-footer" *ngIf="result.source === 'llm'">
+      Suggested by {{ result.model }} from {{ result.candidates }} matching products in {{ result.tookMs / 1000 | number: '1.0-0' }} s.
+    </p>
+  </section>
+</div>

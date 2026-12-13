@@ -45,14 +45,39 @@ describe('ProductsComponent', () => {
     const req = http.expectOne((r) => r.url === '/api/products');
     expect(req.request.params.get('category')).toBe('books');
     req.flush([
-      { id: 'b1', name: 'Cat in the Hat', category: 'books', price: 250 },
-      { id: 'b2', name: 'Green Eggs and Ham', category: 'books', price: 300 },
+      { id: 'bk-009', name: 'The Lantern Fox', category: 'books', price: 299 },
+      { id: 'bk-015', name: 'The Moon Who Lost Her Glow', category: 'books', price: 289 },
     ]);
     await fixture.whenStable();
 
     expect(text()).not.toContain('Loading products');
-    expect(text()).toContain('Cat in the Hat');
-    expect(text()).toContain('Green Eggs and Ham');
+    expect(text()).toContain('The Lantern Fox');
+    expect(text()).toContain('The Moon Who Lost Her Glow');
+  });
+
+  it('sends the age and price filters to the API and keeps them visible when nothing matches', async () => {
+    http.expectOne((r) => r.url === '/api/products').flush([]);
+    await fixture.whenStable();
+
+    const c = fixture.componentInstance;
+    c.ageBand = c.ageBands.find((b) => b.key === '3-5')!;
+    c.priceBand = c.priceBands.find((b) => b.key === '500-999')!;
+    void c.load();
+
+    const req = http.expectOne((r) => r.url === '/api/products');
+    expect(req.request.params.get('ageMin')).toBe('3');
+    expect(req.request.params.get('ageMax')).toBe('5');
+    expect(req.request.params.get('minPrice')).toBe('500');
+    expect(req.request.params.get('maxPrice')).toBe('999');
+    req.flush([]);
+    // load() was called from the test, outside Angular's zone: let its promise
+    // finish, then render explicitly.
+    await new Promise((r) => setTimeout(r, 0));
+    fixture.detectChanges();
+
+    expect(text()).toContain('No matches yet');
+    expect(text()).toContain('Clear filters');
+    expect(text()).toContain('3–5 years');
   });
 
   it('leaves the loading state when the API fails', async () => {

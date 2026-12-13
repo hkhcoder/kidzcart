@@ -1,0 +1,10 @@
+.venv
+.env
+__pycache__
+.pytest_cache
+tests
+evals
+*.md
+requirements-dev.txt
+requirements-bedrock.txt
+pytest.ini

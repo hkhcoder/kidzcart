@@ -83,9 +83,43 @@
   <div *ngIf="error" class="status-banner error" role="alert">{{ error }}</div>
   <div *ngIf="loading" class="status-banner loading">Loading products…</div>
 
-  <!-- Sidebar sort + product grid -->
-  <div class="shop-browse" *ngIf="!loading && productsList.length > 0">
-    <aside class="shop-sidebar" aria-label="Sort and filter">
+  <!-- Sidebar filters + sort, product grid -->
+  <div class="shop-browse" *ngIf="!loading && !error">
+    <aside class="shop-sidebar" aria-label="Filter and sort">
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Age</h3>
+        <p class="sidebar-hint">Child's age</p>
+        <div class="sort-options" role="group" aria-label="Filter by age">
+          <button
+            *ngFor="let band of ageBands"
+            type="button"
+            class="sort-btn filter-age"
+            [class.active]="ageBand.key === band.key"
+            [attr.aria-pressed]="ageBand.key === band.key"
+            (click)="setAgeBand(band)"
+          >
+            {{ band.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Price</h3>
+        <p class="sidebar-hint">Your budget</p>
+        <div class="sort-options" role="group" aria-label="Filter by price">
+          <button
+            *ngFor="let band of priceBands"
+            type="button"
+            class="sort-btn filter-price"
+            [class.active]="priceBand.key === band.key"
+            [attr.aria-pressed]="priceBand.key === band.key"
+            (click)="setPriceBand(band)"
+          >
+            {{ band.label }}
+          </button>
+        </div>
+      </div>
+
       <div class="sidebar-card">
         <h3 class="sidebar-title">Sort</h3>
         <p class="sidebar-hint">Order this list</p>
@@ -135,11 +169,14 @@
     </aside>
 
     <div class="shop-main">
-      <section class="module grid-module">
+      <section class="module grid-module" *ngIf="productsList.length > 0">
         <div class="grid-toolbar">
           <span class="result-count">
             {{ sortedProducts.length }} {{ sortedProducts.length === 1 ? 'item' : 'items' }}
           </span>
+          <button type="button" class="btn-clear" *ngIf="hasFilters" (click)="clearFilters()">
+            Clear filters
+          </button>
         </div>
         <h2 class="module-title visually-hidden">Products</h2>
         <div class="product-grid">
@@ -150,13 +187,18 @@
           ></app-product-card>
         </div>
       </section>
+
+      <section class="module empty-module" *ngIf="productsList.length === 0">
+        <img src="assets/illustrations/cart-empty.svg" alt="" class="empty-illustration" />
+        <p class="empty-title">No matches yet</p>
+        <p class="empty-desc">Try another keyword, age or price, or pick a different category above.</p>
+        <button type="button" class="btn-outline" *ngIf="hasFilters" (click)="clearFilters()">
+          Clear filters
+        </button>
+        <button type="button" class="btn-outline" *ngIf="!hasFilters" (click)="goCategory('books')">
+          Back to books
+        </button>
+      </section>
     </div>
   </div>
-
-  <section class="module empty-module" *ngIf="!loading && productsList.length === 0 && !error">
-    <img src="assets/illustrations/cart-empty.svg" alt="" class="empty-illustration" />
-    <p class="empty-title">No matches yet</p>
-    <p class="empty-desc">Try another keyword or pick a different category above.</p>
-    <button type="button" class="btn-outline" (click)="goCategory('books')">Back to books</button>
-  </section>
 </div>

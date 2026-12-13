@@ -31,6 +31,11 @@ const routes: Routes = [
       import('./features/donation/donation.module').then((m) => m.DonationFeatureModule),
   },
   {
+    path: 'gift-helper',
+    loadChildren: () =>
+      import('./features/gift-helper/gift-helper.module').then((m) => m.GiftHelperModule),
+  },
+  {
     path: 'profile',
     loadChildren: () =>
       import('./features/profile/profile.module').then((m) => m.ProfileModule),

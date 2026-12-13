@@ -29,6 +29,14 @@ module.exports = [
     logLevel: 'silent',
   },
   {
+    context: ['/api/assistant'],
+    target: 'http://127.0.0.1:4008',
+    secure: false,
+    changeOrigin: true,
+    pathRewrite: { '^/api': '' },
+    logLevel: 'silent',
+  },
+  {
     context: ['/api/achievements'],
     target: 'http://127.0.0.1:4006',
     secure: false,

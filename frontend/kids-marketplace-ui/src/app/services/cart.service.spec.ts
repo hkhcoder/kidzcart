@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { CartService } from './cart.service';
 import { Product } from '../models/product';
 
-const book: Product = { id: 'b1', name: 'Cat in the Hat', category: 'books', price: 250 };
-const toy: Product = { id: 't1', name: 'Lego', category: 'toys', price: 999 };
+const book: Product = { id: 'b1', name: 'The Lantern Fox', category: 'books', price: 250 };
+const toy: Product = { id: 't1', name: 'Magnetic Tiles', category: 'toys', price: 999 };
 
 describe('CartService', () => {
   let cart: CartService;

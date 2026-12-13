@@ -5,7 +5,17 @@ import { ProductCardComponent } from './product-card.component';
 import { ShopModule } from '../../features/shop/shop.module';
 import { Product } from '../../models/product';
 
-const book: Product = { id: 'b1', name: 'Cat in the Hat', category: 'books', price: 250, description: 'A classic' };
+const book: Product = {
+  id: 'bk-009',
+  name: 'The Lantern Fox',
+  category: 'books',
+  price: 299,
+  description: 'A small fox with a lantern',
+  ageMin: 3,
+  ageMax: 6,
+  rating: 4.8,
+  stock: 36,
+};
 
 describe('ProductCardComponent', () => {
   let fixture: ComponentFixture<ProductCardComponent>;
@@ -24,11 +34,31 @@ describe('ProductCardComponent', () => {
   });
 
   it('shows the name, category, description, price and image', () => {
-    expect(el.querySelector('.product-card__title')?.textContent).toContain('Cat in the Hat');
+    expect(el.querySelector('.product-card__title')?.textContent).toContain('The Lantern Fox');
     expect(el.querySelector('.product-card__badge')?.textContent).toContain('Books');
-    expect(el.querySelector('.product-card__desc')?.textContent).toContain('A classic');
-    expect(el.querySelector('.product-card__price')?.textContent).toContain('250');
-    expect(el.querySelector('img')?.getAttribute('alt')).toBe('Cat in the Hat');
+    expect(el.querySelector('.product-card__desc')?.textContent).toContain('A small fox with a lantern');
+    expect(el.querySelector('.product-card__price')?.textContent).toContain('299');
+    expect(el.querySelector('img')?.getAttribute('alt')).toBe('The Lantern Fox');
+  });
+
+  it('shows the age range and rating', () => {
+    expect(el.querySelector('.product-card__age')?.textContent).toContain('Ages 3–6');
+    expect(el.querySelector('.product-card__rating')?.textContent).toContain('4.8');
+    expect(el.querySelector('.product-card__stock')).toBeNull();
+  });
+
+  it('marks an out-of-stock product and does not add it to the cart', () => {
+    const added: Product[] = [];
+    fixture.componentInstance.addToCart.subscribe((p) => added.push(p));
+    fixture.componentInstance.product = { ...book, stock: 0 };
+    fixture.detectChanges();
+
+    const button = el.querySelector<HTMLButtonElement>('.product-card__btn--primary')!;
+    expect(el.querySelector('.product-card__stock')?.textContent).toContain('Out of stock');
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Sold out');
+    fixture.componentInstance.onAddToCart();
+    expect(added).toEqual([]);
   });
 
   it('emits addToCart with the product when "Add to cart" is clicked', () => {
@@ -45,6 +75,6 @@ describe('ProductCardComponent', () => {
 
     el.querySelector<HTMLButtonElement>('.product-card__btn--ghost')!.click();
 
-    expect(navigate).toHaveBeenCalledWith(['/products', 'b1']);
+    expect(navigate).toHaveBeenCalledWith(['/products', 'bk-009']);
   });
 });

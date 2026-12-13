@@ -8,6 +8,13 @@
       <div class="hero-row">
         <div class="cover-wrap">
           <img class="cover-img" [src]="productImage(product)" [alt]="product.name" />
+          <p class="photo-credit" *ngIf="photoCredit">
+            Photo:
+            <a [href]="photoCredit.source" target="_blank" rel="noopener">{{ photoCredit.author }}</a>,
+            <a *ngIf="photoCredit.licenseUrl; else plainLicence" [href]="photoCredit.licenseUrl" target="_blank" rel="noopener license">{{ photoCredit.license }}</a>
+            <ng-template #plainLicence>{{ photoCredit.license }}</ng-template>
+            · Wikimedia Commons
+          </p>
         </div>
         <div class="hero-copy">
           <p class="hero-kicker">{{ categoryKicker(product) }}</p>
@@ -16,6 +23,21 @@
           <div class="price-row">
             <span class="price-big">₹ {{ product.price }}</span>
             <span class="cat-chip">{{ product.category }}</span>
+            <span class="cat-chip" *ngIf="ageText(product)">{{ ageText(product) }}</span>
+          </div>
+          <p class="meta-row">
+            <span *ngIf="product.rating != null">★ {{ product.rating | number: '1.1-1' }} / 5</span>
+            <span *ngIf="outOfStock(product)" class="stock-out">Out of stock</span>
+            <span *ngIf="!outOfStock(product) && product.stock != null" class="stock-in">In stock</span>
+          </p>
+          <div class="tag-row" *ngIf="product.tags?.length">
+            <a
+              *ngFor="let tag of product.tags"
+              class="tag-chip"
+              [routerLink]="['/products']"
+              [queryParams]="{ category: product.category, q: tag }"
+              >#{{ tag }}</a
+            >
           </div>
         </div>
       </div>
@@ -33,7 +55,9 @@
           <label for="qty">How many?</label>
           <input id="qty" type="number" min="1" [(ngModel)]="qty" class="qty-input" />
         </div>
-        <button type="button" class="btn-add" (click)="add()">Add to cart 🛒</button>
+        <button type="button" class="btn-add" (click)="add()" [disabled]="outOfStock(product)">
+          {{ outOfStock(product) ? 'Sold out' : 'Add to cart 🛒' }}
+        </button>
         <a routerLink="/cart" class="btn-ghost-link">See my cart</a>
       </div>
     </section>
