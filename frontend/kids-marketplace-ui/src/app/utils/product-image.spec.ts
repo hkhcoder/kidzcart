@@ -13,8 +13,8 @@ describe('resolveProductImage', () => {
     );
   });
 
-  it('turns a bare file name into a catalogue asset path, adding .svg when needed', () => {
-    expect(resolveProductImage({ ...base, image: 'ty-007' })).toBe('assets/products/catalog/ty-007.svg');
+  it('turns a bare file name into a catalogue asset path, adding .jpg when needed', () => {
+    expect(resolveProductImage({ ...base, image: 'ty-007' })).toBe('assets/products/catalog/ty-007.jpg');
     expect(resolveProductImage({ ...base, image: 'photo.png' })).toBe('assets/products/catalog/photo.png');
   });
 

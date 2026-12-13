@@ -69,6 +69,19 @@
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
 }
 
+.photo-credit {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #666;
+  background: rgba(255, 255, 255, 0.85);
+
+  a {
+    color: inherit;
+  }
+}
+
 .cover-img {
   width: 100%;
   height: auto;

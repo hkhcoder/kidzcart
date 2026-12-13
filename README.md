@@ -2,8 +2,10 @@
 
 A microservices-based e-commerce platform for kids' products with donations, achievements, coupon rewards and an AI Gift Helper. Built as a learning project for DevOps students.
 
-The shop has 150 products (50 books, 50 toys, 50 clothes) for ages 0–12. All names and
-images are original: no real brands, titles or characters.
+The shop has 300 products (100 books, 100 toys, 100 clothes) for ages 0–12. All product
+names are invented: no real brands, titles or characters. Product photos are freely
+licensed from Wikimedia Commons and credited on each product page (see
+[Product Photos](#product-photos)).
 
 ---
 
@@ -148,7 +150,7 @@ kidzcart/
 │
 ├── frontend/
 │   └── kids-marketplace-ui/            # Angular 22 source
-│       └── scripts/generate-product-images.js   # product SVGs from the seed
+│       └── scripts/product-photos/     # find, review and build the product photos
 │
 ├── services/
 │   ├── marketplace-service/            # Spring Boot (auth, orders, coupons)
@@ -174,10 +176,10 @@ RabbitMQ: those are replaced with test doubles.
 | Service | Framework | Command (run in the service folder) | Tests |
 |---|---|---|---|
 | marketplace-service | JUnit 5, Mockito, MockMvc | `mvn test` | 25 |
-| product-donation-service | Node.js test runner | `npm ci && npm test` | 37 |
+| product-donation-service | Node.js test runner | `npm ci && npm test` | 38 |
 | achievements-service | xUnit v3, ASP.NET Core test host | `dotnet test --project AchievementsService.Tests` | 15 |
-| assistant-service | pytest, FastAPI TestClient | `pip install -r requirements-dev.txt && pytest` | 30 |
-| frontend (kids-marketplace-ui) | Vitest + jsdom via `ng test` | `npm ci && npx ng test --watch=false` | 34 |
+| assistant-service | pytest, FastAPI TestClient | `pip install -r requirements-dev.txt && pytest` | 32 |
+| frontend (kids-marketplace-ui) | Vitest + jsdom via `ng test` | `npm ci && npx ng test --watch=false` | 36 |
 
 Reports for CI servers:
 
@@ -208,6 +210,30 @@ what the child likes; the helper suggests three products with a reason for each.
 
 The LLM is configurable in `services/assistant-service/.env`: `LLM_PROVIDER=ollama`
 (local, used on the VMs), `bedrock` (Amazon Bedrock on AWS) or `none` (rules only).
+
+---
+
+## Product Photos
+
+Each product has a photo in `frontend/kids-marketplace-ui/src/assets/products/catalog/<id>.jpg`
+(480×538, about 40 KB). They come from Wikimedia Commons under CC0, public domain, CC BY or
+CC BY-SA licences. Because the product names are invented, a photo shows a similar item,
+not the exact product. Book photos get a cover treatment (spine, title band, age label).
+
+The product page shows the author and licence of its photo (from `credits.json` in the same
+folder), and `scripts/product-photos/CREDITS.md` lists every photo. The images are committed,
+so nothing has to be downloaded during setup. To change or add photos (Python 3 + Pillow):
+
+```bash
+cd frontend/kids-marketplace-ui/scripts/product-photos
+python find_photos.py ty-101          # search Commons (query from queries.json)
+python make_sheets.py options ty-101  # contact sheet of the candidates in .cache/sheets/
+# copy the chosen candidate into photos.json, then:
+python build_images.py ty-101         # writes the .jpg and updates the credits
+```
+
+The search skips photos that are not freely licensed, are too small, are marked as
+trademarked or showing a person, or mention a brand. Every pick was also checked by eye.
 
 ---
 

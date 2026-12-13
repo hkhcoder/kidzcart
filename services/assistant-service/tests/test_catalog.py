@@ -35,7 +35,7 @@ def test_fetch_candidates_lets_the_database_filter_age_budget_and_stock():
 
     items = asyncio.run(run())
     assert api.queries == [
-        {"age": "6", "maxPrice": "600", "inStock": "true", "sort": "rating", "limit": "100", "category": "toys"}
+        {"age": "6", "maxPrice": "600", "inStock": "true", "sort": "rating", "limit": "100", "category": "toys", "page": "1"}
     ]
     assert [p["id"] for p in items] == ["ty-014", "ty-026"]
 
@@ -49,3 +49,34 @@ def test_fetch_candidates_for_any_category_sends_no_category():
 
     asyncio.run(run())
     assert "category" not in api.queries[0]
+
+
+def _many(n):
+    return [
+        {"id": f"ty-{i:03d}", "name": f"Toy {i}", "category": "toys", "price": 100, "ageMin": 0, "ageMax": 12}
+        for i in range(n)
+    ]
+
+
+def test_fetch_candidates_reads_more_pages_when_a_page_is_full():
+    api = ProductApi(_many(250))
+
+    async def run():
+        async with api.client() as client:
+            return await catalog.fetch_candidates(client, "http://product.test", age=6, budget=5000, category="any")
+
+    items = asyncio.run(run())
+    assert [q["page"] for q in api.queries] == ["1", "2", "3"]
+    assert len(items) == 250 and len({p["id"] for p in items}) == 250
+
+
+def test_fetch_candidates_stops_after_the_page_limit():
+    api = ProductApi(_many(450))
+
+    async def run():
+        async with api.client() as client:
+            return await catalog.fetch_candidates(client, "http://product.test", age=6, budget=5000, category="any")
+
+    items = asyncio.run(run())
+    assert len(api.queries) == catalog.MAX_PAGES
+    assert len(items) == catalog.MAX_PAGES * catalog.PAGE_SIZE

@@ -51,13 +51,13 @@ const BANNED = [
   /pok[eé]mon/i,
 ];
 
-test("the seed has 150 products: 50 books, 50 toys and 50 clothes, all with unique ids", { skip }, () => {
+test("the seed has 300 products: 100 books, 100 toys and 100 clothes, all with unique ids", { skip }, () => {
   const { products } = runSeed();
-  assert.equal(products.length, 150);
+  assert.equal(products.length, 300);
   for (const cat of ["books", "toys", "clothes"]) {
-    assert.equal(products.filter((p) => p.category === cat).length, 50, cat);
+    assert.equal(products.filter((p) => p.category === cat).length, 100, cat);
   }
-  assert.equal(new Set(products.map((p) => p._id)).size, 150);
+  assert.equal(new Set(products.map((p) => p._id)).size, 300);
 });
 
 test("every product has valid prices, ages, tags, stock and rating", { skip }, () => {
@@ -85,6 +85,18 @@ test("no product uses a real brand, title or character name", { skip }, () => {
 test("every product image exists in the Angular assets folder", { skip }, () => {
   for (const p of runSeed().products) {
     assert.ok(fs.existsSync(path.join(ASSETS, p.image)), `${p._id}: missing ${p.image}`);
+  }
+});
+
+test("every product photo has a credit with an author, a free licence and a source", { skip }, () => {
+  const credits = JSON.parse(
+    fs.readFileSync(path.join(ASSETS, "assets", "products", "catalog", "credits.json"), "utf8"),
+  );
+  for (const p of runSeed().products) {
+    const c = credits[p._id];
+    assert.ok(c, `${p._id}: no credit`);
+    assert.ok(c.author && c.source.startsWith("https://commons.wikimedia.org/"), `${p._id}: credit`);
+    assert.match(c.license, /^(CC0|Public domain|PD|CC BY)/i, `${p._id}: licence ${c.license}`);
   }
 });
 

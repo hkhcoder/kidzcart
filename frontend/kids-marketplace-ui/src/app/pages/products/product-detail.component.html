@@ -8,6 +8,13 @@
       <div class="hero-row">
         <div class="cover-wrap">
           <img class="cover-img" [src]="productImage(product)" [alt]="product.name" />
+          <p class="photo-credit" *ngIf="photoCredit">
+            Photo:
+            <a [href]="photoCredit.source" target="_blank" rel="noopener">{{ photoCredit.author }}</a>,
+            <a *ngIf="photoCredit.licenseUrl; else plainLicence" [href]="photoCredit.licenseUrl" target="_blank" rel="noopener license">{{ photoCredit.license }}</a>
+            <ng-template #plainLicence>{{ photoCredit.license }}</ng-template>
+            · Wikimedia Commons
+          </p>
         </div>
         <div class="hero-copy">
           <p class="hero-kicker">{{ categoryKicker(product) }}</p>

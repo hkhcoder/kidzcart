@@ -67,6 +67,9 @@ class ProductApi:
                 and p["ageMin"] <= int(q.get("age", 0)) <= p["ageMax"]
                 and q.get("category", p["category"]) == p["category"]
             ]
+            if "limit" in q:
+                limit, page = int(q["limit"]), int(q.get("page", 1))
+                items = items[(page - 1) * limit : page * limit]
             return httpx.Response(200, json=items)
         return httpx.Response(404, json={"message": "not found"})
 

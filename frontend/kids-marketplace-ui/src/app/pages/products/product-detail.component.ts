@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 
 import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
+import { PhotoCredit, PhotoCreditService } from '../../services/photo-credit.service';
 import { ageLabel, isOutOfStock, Product } from '../../models/product';
 import { resolveProductImage } from '../../utils/product-image';
 
@@ -18,6 +19,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   loading = false;
   error: string | null = null;
   product: Product | null = null;
+  photoCredit: PhotoCredit | null = null;
   qty: number = 1;
 
   private sub?: Subscription;
@@ -26,7 +28,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private products: ProductService,
-    private cart: CartService
+    private cart: CartService,
+    private credits: PhotoCreditService
   ) {}
 
   ngOnInit(): void {
@@ -44,8 +47,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   private async load(id: string): Promise<void> {
     this.loading = true;
     this.error = null;
+    this.photoCredit = null;
     try {
       this.product = await this.products.getProduct(id);
+      this.photoCredit = await this.credits.creditFor(id);
     } catch (e: any) {
       this.error = e?.message ?? 'Product not found';
     } finally {

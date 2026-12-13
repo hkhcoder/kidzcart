@@ -84,22 +84,35 @@ def shortlist(products: list[Product], interests: str, size: int) -> list[Produc
     return ranked[:size]
 
 
+PAGE_SIZE = 100  # the most the product API returns per page
+MAX_PAGES = 3  # 300 products: enough for the whole catalogue in one category
+
+
 async def fetch_candidates(
     client: httpx.AsyncClient, base_url: str, *, age: int, budget: int, category: str
 ) -> list[Product]:
-    """Products for this age, within budget and in stock, best rated first."""
+    """Products for this age, within budget and in stock, best rated first.
+
+    Reads up to MAX_PAGES pages, so a broad request ("any" category, big budget)
+    still sees the whole matching catalogue before the keyword shortlist.
+    """
     params: dict[str, str | int] = {
         "age": age,
         "maxPrice": budget,
         "inStock": "true",
         "sort": "rating",
-        "limit": 100,
+        "limit": PAGE_SIZE,
     }
     if category != "any":
         params["category"] = category
-    res = await client.get(f"{base_url}/products", params=params)
-    res.raise_for_status()
-    data = res.json()
-    if not isinstance(data, list):
-        raise ValueError("product API did not return a list")
-    return data
+    items: list[Product] = []
+    for page in range(1, MAX_PAGES + 1):
+        res = await client.get(f"{base_url}/products", params={**params, "page": page})
+        res.raise_for_status()
+        data = res.json()
+        if not isinstance(data, list):
+            raise ValueError("product API did not return a list")
+        items.extend(data)
+        if len(data) < PAGE_SIZE:
+            break
+    return items
