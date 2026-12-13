@@ -14,7 +14,8 @@ import redis.asyncio as aioredis
 
 log = logging.getLogger("assistant.cache")
 
-PREFIX = "km:assistant:v1"
+# Bump the version when the prompt or answer format changes, so old cached answers are not served.
+PREFIX = "km:assistant:v2"
 
 
 def cache_key(*, age: int, budget: int, interests: str, category: str, model: str) -> str:
