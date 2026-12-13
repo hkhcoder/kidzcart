@@ -47,11 +47,12 @@ export class ApiService {
     );
   }
 
-  async post<T>(path: string, body: unknown, token?: string | null): Promise<T> {
+  /** `timeoutMs` overrides the default 15 s, e.g. for the gift helper's slow local AI model. */
+  async post<T>(path: string, body: unknown, token?: string | null, timeoutMs = API_REQUEST_TIMEOUT_MS): Promise<T> {
     const url = `${API_BASE_URL}${path}`;
     const headers = this.buildHeaders(token, true);
     return await firstValueFrom(
-      this.http.post<T>(url, body, { headers }).pipe(timeout({ first: API_REQUEST_TIMEOUT_MS }))
+      this.http.post<T>(url, body, { headers }).pipe(timeout({ first: timeoutMs }))
     );
   }
 

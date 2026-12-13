@@ -30,6 +30,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   readonly homeLink: NavLink = { path: '/', label: 'Home', emoji: '🏠', exact: true };
 
   readonly navLinks: NavLink[] = [
+    { path: '/gift-helper', label: 'Gift Helper', emoji: '🎁' },
     { path: '/donate', label: 'Donate', emoji: '💝' },
     { path: '/achievements', label: 'Achievements', emoji: '🏅' },
     { path: '/about', label: 'About Us', emoji: '✨' },
