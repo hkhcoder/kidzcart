@@ -63,10 +63,10 @@ name. Service addresses are passed in as environment variables in
 
 ## Quick Start
 
-### 1. Clone the docker-ai branch
+### 1. Clone the aws branch
 
 ```bash
-git clone -b docker-ai https://github.com/hkhcoder/kidzcart.git
+git clone -b aws https://github.com/hkhcoder/kidzcart.git
 cd kidzcart
 ```
 
@@ -85,7 +85,8 @@ docker compose up -d --build
 ```
 
 On first start MySQL and MongoDB load their seed data automatically
-(`db/kids_marketplace_mysql_init.sql` and `db/mongo-init.sh`). The application
+(`db/kids_marketplace_mysql_init.sql`, `db/kids_marketplace_mysql_local_user.sql` and
+`db/mongo-init.sh`). The application
 containers wait for their dependencies' health checks before starting.
 
 ### 4. Open the app
@@ -117,6 +118,57 @@ docker compose exec mongo mongosh kids_marketplace --quiet --file /docker-seed/k
 
 ---
 
+## Running on AWS (manual setup)
+
+This branch is ready for a manual AWS deployment (ECS Fargate, RDS MySQL, DocumentDB,
+ElastiCache, Amazon MQ, S3 + CloudFront). The application code is the same as in Docker
+Compose; only the settings change.
+
+### Images for both platforms
+
+Every image builds for `linux/amd64` (Windows / Intel) and `linux/arm64` (Apple Silicon,
+AWS Graviton). The compile steps (Maven, .NET, npm, Angular) run on your own machine's
+platform, so builds stay fast; only the runtime layers differ. All images run as a
+non-root user.
+
+```bash
+ECR=<account-id>.dkr.ecr.us-east-1.amazonaws.com
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $ECR
+docker buildx create --name kidzcart-multi --use     # once: a builder that can build several platforms
+
+docker buildx build --platform linux/amd64,linux/arm64 -t $ECR/kidzcart/marketplace:v1 --push services/marketplace-service
+docker buildx build --platform linux/amd64,linux/arm64 -t $ECR/kidzcart/product:v1     --push services/product-donation-service
+docker buildx build --platform linux/amd64,linux/arm64 -t $ECR/kidzcart/achievement:v1 --push services/achievements-service
+# Gift Helper with Amazon Bedrock (adds boto3):
+docker buildx build --platform linux/amd64,linux/arm64 --build-arg REQUIREMENTS=requirements-bedrock.txt \
+  -t $ECR/kidzcart/assistant:v1 --push services/assistant-service
+```
+
+ECS then runs either platform: set the task definition's CPU architecture to `X86_64` or
+`ARM64` (Graviton is cheaper).
+
+### What differs on AWS
+
+| Setting | Docker Compose | AWS |
+|---|---|---|
+| MySQL seed | both SQL files run automatically | run only `db/kids_marketplace_mysql_init.sql` as the RDS master user |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://mysql:3306/...` | `jdbc:mysql://<rds-endpoint>:3306/kids_marketplace_auth?useSSL=true&serverTimezone=UTC` |
+| `MONGO_URI` | `mongodb://mongo:27017/kids_marketplace` | `mongodb://<user>:<pwd>@<docdb-endpoint>:27017/kids_marketplace?tls=true&tlsCAFile=/app/certs/global-bundle.pem&replicaSet=rs0&readPreference=secondaryPreferred&retryWrites=false` |
+| `REDIS_URL` | `redis://redis:6379` | `redis://<elasticache-endpoint>:6379` |
+| `RABBITMQ_URL` | `amqp://...@rabbitmq:5672` | `amqps://<user>:<pwd>@<broker-id>.mq.us-east-1.on.aws:5671` |
+| Gift Helper LLM | `LLM_PROVIDER=ollama` | `LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID=amazon.nova-micro-v1:0`, `AWS_REGION=us-east-1` |
+| Frontend | Nginx container on port 8080 | `npx ng build`, upload `dist/kids-marketplace-ui/browser/` to S3 |
+
+- The product image already contains the DocumentDB CA bundle at `/app/certs/global-bundle.pem`.
+- Seed DocumentDB with the same file: `mongosh "<MONGO_URI with tlsCAFile=global-bundle.pem>" --file db/kids_marketplace_init.js`
+  (download the bundle first: `curl -fsSLO https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem`).
+- Each service has a `/health` endpoint for the load balancer target groups: marketplace :4001,
+  product :4002, achievement :4006, assistant :4008. The workers have no port.
+- The frontend calls everything under `/api/...`. Route `/api/*` to the services and strip
+  the `/api` prefix (as `nginx.conf` does locally).
+
+---
+
 ## Project Structure
 
 ```
@@ -136,7 +188,8 @@ kidzcart/
 │   └── product-donation-service/       # Node.js (products, donations, workers) + Dockerfile
 │
 └── db/
-    ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data
+    ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data (also used on Amazon RDS)
+    ├── kids_marketplace_mysql_local_user.sql  # app user grants, Docker Compose only
     ├── kids_marketplace_init.js         # MongoDB seed data
     └── mongo-init.sh                    # Shell wrapper for MongoDB seed
 ```

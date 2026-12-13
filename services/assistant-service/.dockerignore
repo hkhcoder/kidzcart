@@ -6,5 +6,4 @@ tests
 evals
 *.md
 requirements-dev.txt
-requirements-bedrock.txt
 pytest.ini

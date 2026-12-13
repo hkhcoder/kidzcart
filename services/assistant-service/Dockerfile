@@ -1,4 +1,10 @@
+# syntax=docker/dockerfile:1
+# Multi-platform: docker buildx build --platform linux/amd64,linux/arm64 ...
+# Locally (Ollama) the default requirements are enough. For Amazon Bedrock build with
+#   --build-arg REQUIREMENTS=requirements-bedrock.txt   (adds boto3)
 FROM python:3.12-slim
+
+ARG REQUIREMENTS=requirements.txt
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -7,8 +13,8 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-bedrock.txt ./
+RUN pip install -r ${REQUIREMENTS}
 
 COPY app ./app
 

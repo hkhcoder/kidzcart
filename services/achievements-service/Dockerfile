@@ -1,4 +1,9 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
+# syntax=docker/dockerfile:1
+# Multi-platform: docker buildx build --platform linux/amd64,linux/arm64 ...
+# A framework-dependent publish is portable .NET IL (QuestPDF ships its native
+# libraries for both linux-x64 and linux-arm64 under runtimes/), so the SDK runs
+# on the build machine's own platform and only the runtime stage is per-platform.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
 
 WORKDIR /src
 
@@ -28,6 +33,9 @@ COPY --from=builder /app/publish .
 # Nginx). A plain URLS environment variable overrides it; ASPNETCORE_URLS
 # would not, because appsettings.json takes precedence over it.
 ENV URLS=http://+:4006
+
+# Non-root user that the official .NET images provide.
+USER $APP_UID
 
 EXPOSE 4006
 

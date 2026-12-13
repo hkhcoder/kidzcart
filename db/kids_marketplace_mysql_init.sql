@@ -2,6 +2,10 @@
 -- Creates: kids_marketplace_auth (users + profile coupons) and kids_marketplace_order (orders + order coupons).
 --
 -- Run: mysql -u <user> -p < db/kids_marketplace_mysql_init.sql
+--
+-- Schema and demo data only, so it also runs on Amazon RDS as the master user.
+-- Docker Compose then runs kids_marketplace_mysql_local_user.sql, which grants
+-- the app user access to both databases (not needed on RDS: the master user has it).
 
 -- =============================================================================
 -- 1) Auth database
@@ -113,13 +117,3 @@ INSERT INTO orders (user_id, items_json, subtotal, discount_applied, total, coup
   )
 ON DUPLICATE KEY UPDATE
   user_id = VALUES(user_id);
-
--- =============================================================================
--- 3) Grant the 'admin' user access to both databases
---    Must come AFTER CREATE DATABASE so the grants succeed.
---    Run this file as root (sudo mysql) — granting requires root.
--- =============================================================================
-CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'Admin@1234';
-GRANT ALL PRIVILEGES ON kids_marketplace_auth.* TO 'admin'@'%';
-GRANT ALL PRIVILEGES ON kids_marketplace_order.* TO 'admin'@'%';
-FLUSH PRIVILEGES;
