@@ -1,14 +1,16 @@
 # KidzCart — Setup Guide (Vagrant)
 
 > **This guide covers application-level setup only.**
-> All tools (Java, Maven, Tomcat, Node.js, PM2, .NET SDK, Nginx, MySQL, MongoDB,
-> Redis, RabbitMQ) are installed by the Vagrant provisioning scripts when you run
+> All tools (Java, Maven, Tomcat, Node.js, PM2, .NET SDK, Python, Ollama, Nginx,
+> MySQL, MongoDB, Redis, RabbitMQ) are installed by the Vagrant provisioning scripts when you run
 > `vagrant up`. Application configuration (Nginx site configs, .env files, etc.)
 > is done manually following the steps below.
 >
 > **Prerequisites:**
 > - `vagrant plugin install vagrant-hostmanager` (one-time, on your host)
-> - `vagrant up` — brings up all 5 VMs and runs provisioning scripts
+> - `vagrant up` — brings up all 6 VMs and runs provisioning scripts
+> - About **8 GB of free RAM** for the VMs (16 GB laptop). On an 8 GB laptop, skip the
+>   AI Gift Helper VM: `vagrant up infra marketplace product achievement frontend`
 > - Wait for all VMs to finish provisioning before starting the steps below
 
 ---
@@ -21,6 +23,7 @@
 | marketplace | marketplace | 192.168.56.11  | Java 21, Maven 3.9, Tomcat 11 (port 4001) |
 | product     | product     | 192.168.56.12  | Node.js 24, PM2                           |
 | achievement | achievement | 192.168.56.13  | .NET 10 SDK, Nginx                         |
+| assistant   | assistant   | 192.168.56.15  | Python 3.12, Ollama + qwen2.5:1.5b model  |
 | frontend    | frontend    | 192.168.56.10  | Node.js 24, Nginx                         |
 
 ```bash
@@ -36,7 +39,8 @@ Step 0 — infra VM        MySQL init script + MongoDB seed
 Step 1 — marketplace VM  Build WAR → Deploy to Tomcat
 Step 2 — product VM      Configure .env → Start PM2
 Step 3 — achievement VM  Publish .NET → Start Kestrel + Nginx
-Step 4 — frontend VM     npm ci → ng build → Start Nginx
+Step 4 — assistant VM    Python venv → Start the Gift Helper (FastAPI + Ollama)
+Step 5 — frontend VM     npm ci → ng build → Start Nginx
 ```
 
 ---
@@ -54,7 +58,7 @@ vagrant ssh infra
 ### Clone the repository
 
 ```bash
-sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
@@ -88,7 +92,7 @@ Verify:
 ```bash
 mongosh "mongodb://127.0.0.1:27017/kids_marketplace" \
     --eval "db.products.countDocuments()"
-# Expected: 26
+# Expected: 150  (50 books, 50 toys, 50 clothes)
 ```
 
 ---
@@ -102,7 +106,7 @@ vagrant ssh marketplace
 ### Clone the repository
 
 ```bash
-sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
@@ -156,7 +160,7 @@ vagrant ssh product
 ### Clone the repository
 
 ```bash
-sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
@@ -218,7 +222,7 @@ vagrant ssh achievement
 ### Clone the repository
 
 ```bash
-sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
@@ -271,7 +275,83 @@ sudo journalctl -u achievements -n 30
 
 ---
 
-## Step 4 — frontend VM: Build and serve the Angular app (v22)
+## Step 4 — assistant VM: Start the AI Gift Helper
+
+The provisioning script installed Python 3.12 and Ollama, downloaded the
+`qwen2.5:1.5b` model and created the `assistant` systemd unit (not started yet).
+
+```bash
+vagrant ssh assistant
+```
+
+### Clone the repository
+
+```bash
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo chown -R vagrant:vagrant /opt/kidzcart
+```
+
+### Check that Ollama and the model are ready
+
+```bash
+systemctl status ollama --no-pager | head -3
+ollama list
+# Expected: qwen2.5:1.5b
+```
+
+### Copy the environment config
+
+`.env.example` already points at the product VM, local Ollama and Redis on infra:
+
+```bash
+cd /opt/kidzcart/services/assistant-service
+cp .env.example .env
+```
+
+### Install the Python dependencies in a virtual environment
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+### Enable and start the service
+
+```bash
+sudo systemctl enable --now assistant
+sudo journalctl -u assistant -n 20 --no-pager
+# Expected: started: provider=ollama model=qwen2.5:1.5b products=http://product:4002 cache=on
+```
+
+### Verify
+
+```bash
+curl -s http://localhost:4008/health
+# Expected: {"ok":true,"service":"assistant-service","provider":"ollama","model":"qwen2.5:1.5b"}
+
+curl -s http://localhost:4008/health/deps
+# Expected: "ok":true, with products, llm and redis each "ok":true
+
+curl -s -X POST http://localhost:4008/assistant/gift-ideas \
+     -H 'content-type: application/json' \
+     -d '{"age":7,"budget":1500,"interests":"space and building","category":"any"}'
+# The first answer takes longer (the model loads into RAM); "source":"llm" means
+# the model chose the picks, "source":"fallback" means it timed out and simple
+# rules chose them instead.
+```
+
+### Run the evals (optional)
+
+Twenty fixed questions; checks every pick fits the age, budget and category:
+
+```bash
+python3 evals/run_evals.py
+# Ends with: RESULT: PASS
+```
+
+---
+
+## Step 5 — frontend VM: Build and serve the Angular app (v22)
 
 > **Node.js requirement:** Angular 22.3.x requires Node.js 24.15.0 or later on the Node 24 line. Check `node -v` on the frontend VM before running `npm ci` or `ng build`.
 
@@ -282,7 +362,7 @@ vagrant ssh frontend
 ### Clone the repository
 
 ```bash
-sudo git clone -b vagrant https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
+sudo git clone -b vagrant-ai https://github.com/hkhcoder/kidzcart.git /opt/kidzcart
 sudo chown -R vagrant:vagrant /opt/kidzcart
 ```
 
@@ -342,6 +422,17 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
     }
+
+    # /api/assistant → assistant VM (AI Gift Helper)
+    # The local model can take up to ~90 s on CPU: wait longer than Nginx's
+    # default 60 s, or the browser gets a 504 before the answer arrives.
+    location /api/assistant {
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass http://assistant:4008;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 150s;
+    }
 }
 EOF
 
@@ -375,6 +466,7 @@ vagrant ssh infra -c "redis-cli ping"
 vagrant ssh marketplace -c "curl -s http://localhost:4001/health"
 vagrant ssh product -c "curl -s http://localhost:4002/health"
 vagrant ssh achievement -c "curl -s http://localhost:4006/health"
+vagrant ssh assistant -c "curl -s http://localhost:4008/health/deps"
 
 # RabbitMQ UI — open in browser
 # http://infra:15672  (admin / admin)
@@ -397,6 +489,8 @@ vagrant ssh marketplace -c "sudo systemctl start tomcat"
 vagrant ssh product -c "sudo -i pm2 resurrect"
 
 # achievement — Kestrel and Nginx start automatically via systemd
+
+# assistant — Ollama and the Gift Helper start automatically via systemd
 
 # frontend — Nginx starts automatically via systemd
 ```
@@ -446,3 +540,20 @@ vagrant ssh infra
 sudo ss -tlnp | grep 3306
 mysql -u admin -p'Admin@1234' -e "SELECT user, host FROM mysql.user WHERE user='admin';"
 ```
+
+### Gift Helper is slow or says "the AI helper was busy"
+
+The model runs on the assistant VM's CPU. Check each hop from the assistant VM:
+
+```bash
+vagrant ssh assistant
+curl -s http://localhost:4008/health/deps        # products, llm, redis
+systemctl status ollama --no-pager | head -3
+ollama ps                                        # is the model loaded? how much RAM?
+free -m                                          # is the VM out of memory?
+sudo journalctl -u assistant -n 30 --no-pager    # "LLM unavailable, using rule-based picks: ..."
+```
+
+- `"llm":{"ok":false,... "model not pulled"}` → `ollama pull qwen2.5:1.5b`
+- `"products":{"ok":false}` → the product VM is down or `PRODUCT_API_URL` in `.env` is wrong
+- 504 in the browser → the `proxy_read_timeout 150s;` line is missing from the frontend Nginx config

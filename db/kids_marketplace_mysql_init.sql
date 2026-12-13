@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS coupons (
 ) ENGINE=InnoDB;
 
 INSERT INTO users (id, name, email, password_hash, created_at) VALUES
-  ('u1', 'Peter Parker', 'spidy@avengers.com', 'admin@1234', NOW(6)),
+  ('u1', 'Asha Rao',     'asha@kidzcart.test', 'admin@1234', NOW(6)),
   ('u2', 'Ben Helper',   'ben@example.com',    'password',   NOW(6))
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
@@ -103,10 +103,10 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO orders (user_id, items_json, subtotal, discount_applied, total, coupon_code, payment_status, created_at) VALUES
   (
     'u1',
-    '[{"productId":"p1","name":"Kids Book - ABC","price":100,"qty":2}]',
-    200,
-    20,
-    180,
+    '[{"productId":"bk-007","name":"Sleepy Little Owl","price":199,"qty":2}]',
+    398,
+    40,
+    358,
     'DONATE-DEMO-ABC123',
     'PAID_MOCK',
     NOW(6)

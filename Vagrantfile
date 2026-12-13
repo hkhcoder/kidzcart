@@ -16,7 +16,7 @@ Vagrant.configure("2") do |config|
   # ── vagrant-hostmanager ────────────────────────────────────────────────────
 
   # Keeps /etc/hosts in sync on the host machine and on every VM so that
-  # hostnames (frontend, marketplace, product, achievement, infra) resolve
+  # hostnames (frontend, marketplace, product, achievement, assistant, infra) resolve
   # to their private network IPs automatically.
   #
   # Install the required plugin(s) once on your host before running `vagrant up`:
@@ -91,6 +91,19 @@ Vagrant.configure("2") do |config|
     m.vm.network "private_network", ip: "192.168.56.13"
     set_provider.(m, "achievement", 512, 1)
     m.vm.provision "shell", path: "provision/achievement.sh"
+  end
+
+  # ── assistant VM (AI Gift Helper) ──────────────────────────────────────────
+
+  # Python 3.12 + FastAPI (port 4008), Ollama with a small local model.
+  # Needs about 2.5 GB RAM; skip it on small laptops with:
+  #   vagrant up infra marketplace product achievement frontend
+  # (the shop still works; only the Gift Helper page shows an error).
+  config.vm.define "assistant" do |m|
+    m.vm.hostname = "assistant"
+    m.vm.network "private_network", ip: "192.168.56.15"
+    set_provider.(m, "assistant", 2560, 4)
+    m.vm.provision "shell", path: "provision/assistant.sh"
   end
 
   # ── frontend VM ────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 # =============================================================================
 # KidzCart — frontend VM provisioner
 # Installs: Node.js 24 LTS, Nginx
-# Does NOT configure Nginx, install npm deps, or build Angular — see docs/setup-guide.md Step 4
+# Does NOT configure Nginx, install npm deps, or build Angular — see docs/setup-guide.md Step 5
 # =============================================================================
 set -euo pipefail
 
@@ -32,11 +32,11 @@ node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if
 echo "==> [frontend] Installing Nginx"
 apt-get install -y -qq nginx
 systemctl enable nginx
-# Nginx site config and proxy rules are applied manually — see docs/setup-guide.md Step 4.
+# Nginx site config and proxy rules are applied manually — see docs/setup-guide.md Step 5.
 
 echo "==> [frontend] Provisioning complete"
 echo "    Node : $(node -v)"
 echo "    npm  : $(npm -v)"
 echo "    Nginx: installed (not yet configured)"
 echo ""
-echo "    Next: follow docs/setup-guide.md Step 4 to configure Nginx, build, and serve the Angular app."
+echo "    Next: follow docs/setup-guide.md Step 5 to configure Nginx, build, and serve the Angular app."
