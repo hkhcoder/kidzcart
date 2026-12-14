@@ -308,7 +308,9 @@ node --max-old-space-size=400 \
 ```bash
 sudo tee /etc/nginx/sites-available/kidzcart <<'EOF'
 server {
-    listen 80;
+    # Port 4000 in every branch: 80 is often taken, 8080 is Jenkins/Tomcat,
+    # 4200 is Angular's development server (ng serve).
+    listen 4000;
     server_name frontend;
 
     root /opt/kidzcart/frontend/kids-marketplace-ui/dist/kids-marketplace-ui/browser;
@@ -357,8 +359,8 @@ sudo systemctl restart nginx
 Open a browser on your host:
 
 ```
-http://frontend
-# or http://192.168.56.10
+http://frontend:4000
+# or http://192.168.56.10:4000
 ```
 
 ---
@@ -380,7 +382,7 @@ vagrant ssh achievement -c "curl -s http://localhost:4006/health"
 # http://infra:15672  (admin / admin)
 
 # Frontend — open in browser
-# http://frontend  or  http://192.168.56.10
+# http://frontend:4000  or  http://192.168.56.10:4000
 ```
 
 ---

@@ -8,7 +8,7 @@ A microservices-based e-commerce platform for kids' products with donations, ach
 
 ```
 Browser
-  └── http://frontend  (port 80)
+  └── http://frontend:4000
         └── Nginx (frontend VM)
               ├── /api/auth, /api/users, /api/orders, /api/coupon
               │     └── marketplace VM (Java Spring Boot :4001)
@@ -27,7 +27,7 @@ Browser
 
 | Service              | Technology              | Port | VM          |
 |----------------------|-------------------------|------|-------------|
-| frontend             | Angular 22 + Nginx      | 80   | frontend    |
+| frontend             | Angular 22 + Nginx      | 4000 | frontend    |
 | marketplace-service  | Java 21 / Spring Boot 4 | 4001 | marketplace |
 | product-service      | Node.js / Express       | 4002 | product     |
 | coupon-worker        | Node.js                 | —    | product     |
@@ -88,9 +88,13 @@ Follow **[docs/setup-guide.md](docs/setup-guide.md)** to initialise the database
 ### 4. Open the app
 
 ```
-http://frontend
-# or http://192.168.56.10
+http://frontend:4000
+# or http://192.168.56.10:4000
 ```
+
+Nginx serves the app on port **4000** in every branch (Vagrant, Docker and AWS).
+Port 80 is often taken on a laptop, 8080 is Jenkins/Tomcat, and 4200 is Angular's
+development server (`ng serve`), which is not used here: Nginx serves the built app.
 
 ---
 
