@@ -13,6 +13,6 @@ FROM nginx:1.30-alpine AS runtime
 COPY --from=builder /app/dist/kids-marketplace-ui/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+EXPOSE 4000
 
 CMD ["nginx", "-g", "daemon off;"]
