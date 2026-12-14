@@ -40,17 +40,6 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
-    {
-        policy
-            .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
-
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<AchievementOrchestrator>();
 builder.Services.AddSingleton<CertificatePdfRenderer>();
@@ -64,7 +53,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors();
 // HTTPS redirection is intentionally disabled — TLS is terminated at the
 // reverse proxy / ingress level. The container only speaks plain HTTP internally.
 
