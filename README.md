@@ -8,7 +8,7 @@ A microservices-based e-commerce platform for kids' products with donations, ach
 
 ```
 Browser
-  └── http://localhost:4200
+  └── http://localhost:4000
         └── frontend container (Nginx serving the Angular build)
               ├── /api/auth, /api/users, /api/orders, /api/coupon
               │     └── marketplace (Java Spring Boot :4001) ── mysql
@@ -24,7 +24,7 @@ coupon-worker and notification-worker consume RabbitMQ queues.
 
 | Service              | Image / build                           | Port (host) |
 |----------------------|-----------------------------------------|-------------|
-| frontend             | Angular 22 build on `nginx:1.30-alpine` | 4200        |
+| frontend             | Angular 22 build on `nginx:1.30-alpine` | 4000        |
 | marketplace          | Java 21 / Spring Boot 4 (embedded Tomcat 11) | 4001   |
 | product              | Node.js 24 / Express                    | 4002        |
 | coupon-worker        | same image as product                   | —           |
@@ -78,8 +78,13 @@ containers wait for their dependencies' health checks before starting.
 ### 4. Open the app
 
 ```
-http://localhost:4200
+http://localhost:4000
 ```
+
+Nginx serves the app on port **4000** in every branch (Vagrant, Docker and AWS),
+and Compose publishes it on the same port (`4000:4000`). Port 80 is often taken on a
+laptop, 8080 is Jenkins/Tomcat, and 4200 is Angular's development server (`ng serve`),
+which is not used here: Nginx serves the built app.
 
 RabbitMQ management UI: http://localhost:15672 (credentials from `.env`).
 

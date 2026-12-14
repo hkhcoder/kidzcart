@@ -160,7 +160,7 @@ services:
     image: kidzcart/frontend:local
     container_name: kidzcart-frontend
     ports:
-      - "4200:80"
+      - "4000:4000"
     networks:
       - kidzcart-net
     depends_on:
