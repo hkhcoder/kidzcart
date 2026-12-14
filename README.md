@@ -202,7 +202,7 @@ No local toolchain? Run any of them in the official images, for example
 
 ## AI Gift Helper
 
-Page: `http://frontend/gift-helper`. A parent enters the child's age, a budget and
+Page: `http://frontend:4000/gift-helper`. A parent enters the child's age, a budget and
 what the child likes; the helper suggests three products with a reason for each.
 
 1. The product API filters by age, budget, category and stock (MongoDB query).
