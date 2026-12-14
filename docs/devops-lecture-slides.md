@@ -61,7 +61,7 @@ flowchart LR
     Browser
   end
 
-  subgraph "Frontend :80"
+  subgraph "Frontend :4000"
     Nginx["Nginx\nAngular SPA + Reverse Proxy"]
   end
 

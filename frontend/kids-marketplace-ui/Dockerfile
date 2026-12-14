@@ -13,12 +13,13 @@ RUN npm ci
 COPY . .
 RUN npm run build -- --configuration production
 
-# Nginx as a non-root user: this image listens on 8080 instead of 80.
+# Nginx as a non-root user. Non-root processes cannot use ports below 1024;
+# nginx.conf listens on 4000, the same port as in every other branch.
 FROM nginxinc/nginx-unprivileged:1.30-alpine AS runtime
 
 COPY --from=builder /app/dist/kids-marketplace-ui/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 8080
+EXPOSE 4000
 
 CMD ["nginx", "-g", "daemon off;"]

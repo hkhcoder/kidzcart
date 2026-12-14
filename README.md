@@ -13,7 +13,7 @@ licensed from Wikimedia Commons and credited on each product page (see
 
 ```
 Browser
-  └── http://localhost:4200
+  └── http://localhost:4000
         └── frontend container (Nginx serving the Angular build)
               ├── /api/auth, /api/users, /api/orders, /api/coupon
               │     └── marketplace (Java Spring Boot :4001) ── mysql
@@ -33,7 +33,7 @@ one-off job that downloads the model into the ollama-data volume and exits.
 
 | Service              | Image / build                           | Port (host) |
 |----------------------|-----------------------------------------|-------------|
-| frontend             | Angular 22 build on `nginx:1.30-alpine` | 4200        |
+| frontend             | Angular 22 build on `nginx:1.30-alpine` | 4000        |
 | marketplace          | Java 21 / Spring Boot 4 (embedded Tomcat 11) | 4001   |
 | product              | Node.js 24 / Express                    | 4002        |
 | coupon-worker        | same image as product                   | —           |
@@ -92,8 +92,13 @@ containers wait for their dependencies' health checks before starting.
 ### 4. Open the app
 
 ```
-http://localhost:4200
+http://localhost:4000
 ```
+
+Nginx serves the app on port **4000** in every branch (Vagrant, Docker and AWS),
+and Compose publishes it on the same port (`4000:4000`). Port 80 is often taken on a
+laptop, 8080 is Jenkins/Tomcat, and 4200 is Angular's development server (`ng serve`),
+which is not used here: Nginx serves the built app.
 
 RabbitMQ management UI: http://localhost:15672 (credentials from `.env`).
 
@@ -157,7 +162,7 @@ ECS then runs either platform: set the task definition's CPU architecture to `X8
 | `REDIS_URL` | `redis://redis:6379` | `redis://<elasticache-endpoint>:6379` |
 | `RABBITMQ_URL` | `amqp://...@rabbitmq:5672` | `amqps://<user>:<pwd>@<broker-id>.mq.us-east-1.on.aws:5671` |
 | Gift Helper LLM | `LLM_PROVIDER=ollama` | `LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID=amazon.nova-micro-v1:0`, `AWS_REGION=us-east-1` |
-| Frontend | Nginx container on port 8080 | `npx ng build`, upload `dist/kids-marketplace-ui/browser/` to S3 |
+| Frontend | Nginx container on port 4000 | `npx ng build`, upload `dist/kids-marketplace-ui/browser/` to S3 |
 
 - The product image already contains the DocumentDB CA bundle at `/app/certs/global-bundle.pem`.
 - Seed DocumentDB with the same file: `mongosh "<MONGO_URI with tlsCAFile=global-bundle.pem>" --file db/kids_marketplace_init.js`
@@ -226,7 +231,7 @@ No local toolchain? Run any of them in the official images, for example
 
 ## AI Gift Helper
 
-Page: `http://localhost:4200/gift-helper`. A parent enters the child's age, a budget and
+Page: `http://localhost:4000/gift-helper`. A parent enters the child's age, a budget and
 what the child likes; the helper suggests three products with a reason for each.
 
 1. The product API filters by age, budget, category and stock (MongoDB query).
