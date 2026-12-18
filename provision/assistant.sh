@@ -12,7 +12,7 @@ OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:1.5b}"
 
 echo "==> [assistant] System update"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
+# DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
 # 1. Python 3.12 (Ubuntu 24.04's own) + venv

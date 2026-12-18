@@ -15,7 +15,7 @@ TOMCAT_PORT="4001"
 
 echo "==> [marketplace] System update"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
+# DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
 # 1. Java 21

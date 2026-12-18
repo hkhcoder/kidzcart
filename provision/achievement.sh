@@ -8,7 +8,7 @@ set -euo pipefail
 
 echo "==> [achievement] System update"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
+# DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
 # 1. .NET 10 SDK (LTS, supported to Nov 2028)

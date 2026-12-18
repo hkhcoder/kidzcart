@@ -14,7 +14,7 @@ echo "==> [infra] System update"
 # Remove any stale MySQL repo that may have been left from a previous run
 rm -f /etc/apt/sources.list.d/mysql.list
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
+# DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
 # 1. MySQL 8.4 LTS
