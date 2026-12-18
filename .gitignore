@@ -84,3 +84,6 @@ Desktop.ini
 connect.lock
 testem.log
 typings/
+
+# Local architecture diagram (not committed)
+docs/architecture-diagram.md
