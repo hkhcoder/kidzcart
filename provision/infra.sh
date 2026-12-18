@@ -94,7 +94,7 @@ systemctl enable --now mongod
 # Ubuntu 24.04 ships Redis 7.0, which is past upstream end of life. Install from
 # the official Redis apt repo instead, pinned to the 8.x series.
 echo "==> [infra] Installing Redis 8"
-curl -fsSL https://packages.redis.io/gpg \
+curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x7D18B3118601AE8E7164060C1DAFBC586C45B649' \
     | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
 chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
 echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" \
