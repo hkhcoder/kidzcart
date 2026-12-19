@@ -8,7 +8,7 @@ set -euo pipefail
 
 echo "==> [frontend] System update"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
+# DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
 
 # =============================================================================
 # 1. Node.js 24 LTS (needed for ng build)
