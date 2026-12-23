@@ -63,10 +63,10 @@ name. Service addresses are passed in as environment variables in
 
 ## Quick Start
 
-### 1. Clone the docker-ai branch
+### 1. Clone the docker branch
 
 ```bash
-git clone -b docker-ai https://github.com/hkhcoder/kidzcart.git
+git clone -b docker https://github.com/hkhcoder/kidzcart.git
 cd kidzcart
 ```
 
@@ -113,8 +113,8 @@ docker compose down                      # stop and remove containers (data volu
 docker compose down -v                   # also delete the data volumes (re-seeds on next start)
 ```
 
-Coming from the `docker` branch with existing volumes? The products seed only runs on a
-new volume, so load the 300-product catalogue into the running database once:
+Have an older KidzCart MongoDB volume (for example the 26-product seed)? The products seed
+only runs on a new volume, so load the 300-product catalogue into the running database once:
 
 ```bash
 docker compose exec mongo mongosh kids_marketplace --quiet --file /docker-seed/kids_marketplace_init.js
