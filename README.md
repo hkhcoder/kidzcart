@@ -166,8 +166,7 @@ kidzcart/
 │
 └── db/
     ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data
-    ├── kids_marketplace_init.js         # MongoDB seed data
-    └── mongo-init.sh                    # Shell wrapper for MongoDB seed
+    └── kids_marketplace_init.js         # MongoDB seed data
 ```
 
 ---
