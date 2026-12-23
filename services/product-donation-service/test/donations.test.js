@@ -5,7 +5,7 @@ const { stubModule, startApp, fake } = require("./helpers");
 
 const store = stubModule("store/mongo.js", ["createDonation", "createNotification", "listDonationsByUser"]);
 const couponClient = stubModule("clients/orderCouponClient.js", ["generateCoupon"]);
-const queue = stubModule("queue/rabbitmq.js", ["isQueueMode", "publishNotificationJob"]);
+const queue = stubModule("queue/rabbitmq.js", ["isQueueMode", "publishNotificationJob", "publishDonationCouponJob"]);
 
 const { donationsRouter } = require("../src/routes/donations");
 
@@ -20,7 +20,11 @@ beforeEach(async () => {
     listDonationsByUser: fake(async () => []),
   });
   couponClient.generateCoupon = fake(async () => coupon);
-  Object.assign(queue, { isQueueMode: () => true, publishNotificationJob: fake() });
+  Object.assign(queue, {
+    isQueueMode: () => true,
+    publishNotificationJob: fake(),
+    publishDonationCouponJob: fake(async () => ({ ok: true })),
+  });
   app = await startApp((a) => a.use("/donations", express.json(), donationsRouter));
 });
 after(() => app && app.close());
@@ -71,7 +75,13 @@ test("without RabbitMQ configured, nothing is published", async () => {
   assert.equal(queue.publishNotificationJob.calls.length, 0);
 });
 
-test("if the marketplace service fails, the donation still succeeds and reports the coupon error", async () => {
+test("a coupon that works straight away is not sent to the coupon queue", async () => {
+  await donate({ userId: "u1", items: [{ name: "Book" }] });
+
+  assert.equal(queue.publishDonationCouponJob.calls.length, 0);
+});
+
+test("if the marketplace service fails, the coupon job goes to RabbitMQ for coupon-worker", async () => {
   couponClient.generateCoupon = fake(async () => {
     throw new Error("Order service error (503)");
   });
@@ -79,7 +89,32 @@ test("if the marketplace service fails, the donation still succeeds and reports 
   const res = await donate({ userId: "u1", items: [{ name: "Book" }] });
 
   assert.equal(res.status, 201);
+  assert.deepEqual((await res.json()).coupon, { queued: true });
+  assert.deepEqual(queue.publishDonationCouponJob.calls[0][0], { userId: "u1", discount: 10, donationId: "d1" });
+});
+
+test("if the marketplace fails and the coupon job cannot be queued, the donation reports the coupon error", async () => {
+  couponClient.generateCoupon = fake(async () => {
+    throw new Error("Order service error (503)");
+  });
+  queue.publishDonationCouponJob = fake(async () => ({ ok: false, reason: "publish_error" }));
+
+  const res = await donate({ userId: "u1", items: [{ name: "Book" }] });
+
+  assert.equal(res.status, 201);
   assert.deepEqual((await res.json()).coupon, { error: "Order service error (503)" });
+});
+
+test("without RabbitMQ, a marketplace failure is reported and nothing is queued", async () => {
+  queue.isQueueMode = () => false;
+  couponClient.generateCoupon = fake(async () => {
+    throw new Error("Order service error (503)");
+  });
+
+  const res = await donate({ userId: "u1", items: [{ name: "Book" }] });
+
+  assert.deepEqual((await res.json()).coupon, { error: "Order service error (503)" });
+  assert.equal(queue.publishDonationCouponJob.calls.length, 0);
 });
 
 test("a donation without userId or items is rejected with 400", async () => {

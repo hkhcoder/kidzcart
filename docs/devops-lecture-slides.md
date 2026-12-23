@@ -176,7 +176,6 @@ REDIS_CACHE_TTL_LIST=300
 REDIS_CACHE_TTL_ONE=600
 AUTH_USER_SERVICE_URL=http://marketplace:4001
 MARKETPLACE_SERVICE_URL=http://marketplace:4001
-ORDER_COUPON_SERVICE_URL=http://marketplace:4001
 ACHIEVEMENTS_SERVICE_URL=http://achievement:4006
 RABBITMQ_URL=amqp://admin:admin@infra:5672
 RABBITMQ_QUEUE_NAME=km.donation.coupon
@@ -341,13 +340,17 @@ User → POST /donations
     ├── 4. Call POST /coupon/generate → Java API  (synchronous)
     │         → Java writes coupon to MySQL
     │         → coupon code returned to user immediately
-    └── 5. Publish → RabbitMQ: km.donation.coupon  (async backup)
+    └── 5. Only if step 4 fails (Java API down):
+              Publish → RabbitMQ: km.donation.coupon
+              and return coupon: { queued: true } ("on its way")
          ↓
     Return { donation, coupon } to user
 
     Meanwhile (async workers on product service):
     ├── Coupon Worker consumes km.donation.coupon
-    │       → POST /coupon/generate → Java (backup/retry path)
+    │       → POST /coupon/generate → Java (waits 5 s and retries
+    │         while the Java API is down)
+    │       → saves a "coupon ready" notification with the code → MongoDB
     └── Notification Worker consumes km.notifications
             → saves notification to MongoDB (with deduplication)
 ```
