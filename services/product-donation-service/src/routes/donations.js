@@ -1,7 +1,7 @@
 const express = require("express");
 const { createDonation, listDonationsByUser, createNotification } = require("../store/mongo");
 const { generateCoupon } = require("../clients/orderCouponClient");
-const { publishNotificationJob, isQueueMode } = require("../queue/rabbitmq");
+const { publishNotificationJob, publishDonationCouponJob, isQueueMode } = require("../queue/rabbitmq");
 
 const donationsRouter = express.Router();
 
@@ -48,9 +48,19 @@ donationsRouter.post("/", async (req, res, next) => {
       }
     }
 
-    // Always generate coupon in this request so the SPA gets coupon.code immediately (no worker required).
-    // RabbitMQ is still used for optional notification fan-out above; coupon worker is not required for UX.
-    const coupon = await generateCouponSync(userId);
+    // Generate the coupon in this request so the page can show coupon.code straight away.
+    // If the marketplace service is down, hand the job to coupon-worker through RabbitMQ
+    // (km.donation.coupon): it retries until the marketplace is back, then sends the code
+    // as an in-app notification. The page shows "on its way" for { queued: true }.
+    let coupon = await generateCouponSync(userId);
+    if (coupon.error && isQueueMode()) {
+      const job = await publishDonationCouponJob({ userId, discount: 10, donationId: donation.id });
+      if (job.ok) {
+        coupon = { queued: true };
+      } else {
+        console.warn("[donations] coupon job not queued:", job.reason, job.detail || "");
+      }
+    }
 
     res.status(201).json({ donation, coupon });
   } catch (e) {

@@ -43,14 +43,14 @@ async function getChannel() {
 /**
  * @returns {{ ok: true } | { ok: false, reason: string, detail?: string }}
  */
-async function publishDonationCouponJob({ userId, discount }) {
+async function publishDonationCouponJob({ userId, discount, donationId }) {
   if (!isQueueMode()) {
     return { ok: false, reason: "no_url" };
   }
   try {
     const ch = await getChannel();
     if (!ch) return { ok: false, reason: "no_channel" };
-    const payload = Buffer.from(JSON.stringify({ userId, discount }));
+    const payload = Buffer.from(JSON.stringify({ userId, discount, donationId }));
     const sent = ch.sendToQueue(QUEUE_NAME, payload, { persistent: true });
     if (!sent) {
       return { ok: false, reason: "buffer_full" };
