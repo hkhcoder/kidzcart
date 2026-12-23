@@ -1,0 +1,136 @@
+# KidzCart: the simple version of docker-compose.yml, for learning.
+#
+# Run it with:   docker compose -f docker-compose.simple.yml up -d --build
+# Open the shop:  http://localhost:4000
+#
+# Left out on purpose (docker-compose.yml has them): healthchecks, container
+# names, a custom network, extra ports. Without healthchecks a service can start
+# before its database is ready, crash, and be restarted by "restart:". The first
+# start therefore shows a few restarts, and after 1-2 minutes everything runs.
+
+name: kidzcart-simple
+
+services:
+
+  # ---------- Databases, cache and queue ----------
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/kids_marketplace_mysql_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_DATABASE: kids_marketplace
+    volumes:
+      - mongo-data:/data/db
+      - ./db/kids_marketplace_init.js:/docker-seed/kids_marketplace_init.js:ro
+      - ./db/mongo-init.sh:/docker-entrypoint-initdb.d/00-run-seed.sh:ro
+
+  redis:
+    image: redis:8-alpine
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "15672:15672"   # RabbitMQ web UI
+
+  # ---------- Backend services ----------
+
+  marketplace:
+    build: ./services/marketplace-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kids_marketplace_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on: [mysql]
+    restart: unless-stopped
+
+  product:
+    build: ./services/product-donation-service
+    environment:
+      MONGO_URI: mongodb://mongo:27017/kids_marketplace
+      REDIS_URL: redis://redis:6379
+      MARKETPLACE_SERVICE_URL: http://marketplace:4001
+      ACHIEVEMENTS_SERVICE_URL: http://achievement:4006
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    depends_on: [mongo, redis, rabbitmq, marketplace]
+    restart: unless-stopped
+
+  # The two workers use the same image as product, with a different command.
+  coupon-worker:
+    build: ./services/product-donation-service
+    command: ["node", "src/workers/couponWorker.js"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/kids_marketplace
+      MARKETPLACE_SERVICE_URL: http://marketplace:4001
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    depends_on: [mongo, rabbitmq]
+    restart: unless-stopped
+
+  notification-worker:
+    build: ./services/product-donation-service
+    command: ["node", "src/workers/notificationWorker.js"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/kids_marketplace
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    depends_on: [mongo, rabbitmq]
+    restart: unless-stopped
+
+  achievement:
+    build: ./services/achievements-service
+    environment:
+      DonationsApi__BaseUrl: http://product:4002
+      JWT_SECRET: ${JWT_SECRET}
+    restart: unless-stopped
+
+  # ---------- AI Gift Helper ----------
+
+  ollama:
+    image: ollama/ollama:0.40.22
+    volumes:
+      - ollama-data:/root/.ollama
+
+  # Downloads the model once (~1 GB), then stops.
+  ollama-pull:
+    image: ollama/ollama:0.40.22
+    entrypoint: ["ollama", "pull", "qwen2.5:1.5b"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on: [ollama]
+    restart: on-failure
+
+  assistant:
+    build: ./services/assistant-service
+    environment:
+      PRODUCT_API_URL: http://product:4002
+      LLM_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:1.5b
+      REDIS_URL: redis://redis:6379
+    depends_on: [product, ollama]
+    restart: unless-stopped
+
+  # ---------- Frontend (the only port you open in the browser) ----------
+
+  frontend:
+    build: ./frontend/kids-marketplace-ui
+    ports:
+      - "4000:4000"
+    depends_on: [marketplace, product, achievement, assistant]
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  mongo-data:
+  ollama-data:
