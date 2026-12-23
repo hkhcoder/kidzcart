@@ -25,8 +25,7 @@ services:
       MONGO_INITDB_DATABASE: kids_marketplace
     volumes:
       - mongo-data:/data/db
-      - ./db/kids_marketplace_init.js:/docker-seed/kids_marketplace_init.js:ro
-      - ./db/mongo-init.sh:/docker-entrypoint-initdb.d/00-run-seed.sh:ro
+      - ./db/kids_marketplace_init.js:/docker-entrypoint-initdb.d/01-seed.js:ro
     networks:
       - kidzcart-net
     healthcheck:

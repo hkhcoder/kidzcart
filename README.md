@@ -85,7 +85,7 @@ docker compose up -d --build
 ```
 
 On first start MySQL and MongoDB load their seed data automatically
-(`db/kids_marketplace_mysql_init.sql` and `db/mongo-init.sh`). The application
+(`db/kids_marketplace_mysql_init.sql` and `db/kids_marketplace_init.js`). The application
 containers wait for their dependencies' health checks before starting.
 
 ### 4. Open the app
@@ -117,7 +117,7 @@ Have an older KidzCart MongoDB volume (for example the 26-product seed)? The pro
 only runs on a new volume, so load the 300-product catalogue into the running database once:
 
 ```bash
-docker compose exec mongo mongosh kids_marketplace --quiet --file /docker-seed/kids_marketplace_init.js
+docker compose exec mongo mongosh kids_marketplace --quiet --file /docker-entrypoint-initdb.d/01-seed.js
 ```
 
 ---
@@ -142,8 +142,7 @@ kidzcart/
 │
 └── db/
     ├── kids_marketplace_mysql_init.sql  # MySQL schema + seed data
-    ├── kids_marketplace_init.js         # MongoDB seed data
-    └── mongo-init.sh                    # Shell wrapper for MongoDB seed
+    └── kids_marketplace_init.js         # MongoDB seed data
 ```
 
 ---
